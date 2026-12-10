@@ -1,16 +1,14 @@
 from __future__ import annotations
 
 import logging
-import os
+import threading
 from dataclasses import dataclass
 from enum import StrEnum
 from time import sleep
-from typing import TYPE_CHECKING, Callable, Mapping  # noqa: UP035
+from typing import Callable, Mapping  # noqa: UP035
 
-from selenium import webdriver
-from selenium.common import ElementNotInteractableException
-from selenium.webdriver.chrome.service import Service
-from selenium.webdriver.common.by import By
+from playwright.sync_api import Browser, Locator, Page, Playwright, sync_playwright
+from playwright.sync_api import Error as PlaywrightError
 
 from codenames.classic.board import ClassicBoard
 from codenames.generic.move import PASS_GUESS, Clue, Guess
@@ -26,9 +24,6 @@ from codenames.online.utils import (
     poll_elements,
 )
 from codenames.utils.formatting import wrap
-
-if TYPE_CHECKING:
-    from selenium.webdriver.remote.webelement import WebElement
 
 log = logging.getLogger(__name__)
 
@@ -52,25 +47,48 @@ class GameConfigs:
     language: CodenamesGameLanguage = DEFAULT_LANGUAGE
 
 
+class _ThreadPlaywright(threading.local):
+    """Playwright's sync API is bound to the thread that started it, so keep one instance per thread."""
+
+    def __init__(self) -> None:
+        self.playwright: Playwright | None = None
+        self.users = 0
+
+    def acquire(self) -> Playwright:
+        if self.playwright is None:
+            self.playwright = sync_playwright().start()
+        self.users += 1
+        return self.playwright
+
+    def release(self) -> None:
+        self.users -= 1
+        if self.users > 0 or self.playwright is None:
+            return
+        self.playwright.stop()
+        self.playwright = None
+
+
+_PLAYWRIGHT = _ThreadPlaywright()
+
+
 class CodenamesGamePlayerAdapter:
+    """Drives a single player's browser session.
+
+    All calls on an adapter must come from the thread that created it (a Playwright constraint).
+    """
+
     def __init__(  # noqa: ANN204
         self,
         player: Player,  # type: ignore[type-arg]
-        implicitly_wait: int = 1,
+        implicitly_wait: float = 1,
         headless: bool = True,  # noqa: FBT001, FBT002
-        chromedriver_path: str | None = None,
         game_url: str | None = None,
     ):
-        options = webdriver.ChromeOptions()
         if player.is_human or isinstance(player, Agent):
             headless = False
-        if headless:
-            options.add_argument("headless")
-        if not chromedriver_path:
-            chromedriver_path = os.environ.get("CHROMEDRIVER_PATH")
-        service = Service(executable_path=chromedriver_path)
-        self.driver = webdriver.Chrome(service=service, options=options)
-        self.driver.implicitly_wait(implicitly_wait)
+        self._implicit_wait_ms = implicitly_wait * 1000
+        self._browser: Browser = _PLAYWRIGHT.acquire().chromium.launch(headless=headless)
+        self.page: Page = self._browser.new_page()
         self.player = player
         self.game_url = game_url
 
@@ -88,7 +106,7 @@ class CodenamesGamePlayerAdapter:
     def open(self) -> CodenamesGamePlayerAdapter:
         game_url = self.game_url or WEBAPP_URL
         log.info(f"{self.log_prefix} opening {game_url}")  # noqa: G004
-        self.driver.get(game_url)
+        self.page.goto(game_url)
         return self
 
     def host_game(self) -> CodenamesGamePlayerAdapter:
@@ -120,14 +138,14 @@ class CodenamesGamePlayerAdapter:
     def try_pick_language(self, language: str) -> bool:
         try:
 
-            def get_language_flag() -> WebElement:
+            def get_language_flag() -> Locator:
                 return self.get_language_option(language)
 
             language_flag = self.poll_element(get_language_flag, timeout_sec=3)
             language_flag.click()
             sleep(0.2)
             return True  # noqa: TRY300
-        except (PollingTimeout, ElementNotInteractableException):
+        except (PollingTimeout, PlaywrightError):
             log.info(f"Language [{language}] selection failed")  # noqa: G004
             self.screenshot("language selection failed")
             return False
@@ -172,9 +190,10 @@ class CodenamesGamePlayerAdapter:
         players_button = self.poll_element(self.get_players_button)
         players_button.click()
         clip_input = self.poll_element(self.get_clip_input)
-        self.game_url = clip_input.get_attribute("value")
+        game_url = clip_input.input_value()
         players_button.click()
-        return self.game_url  # type: ignore  # noqa: PGH003
+        self.game_url = game_url
+        return game_url
 
     def start_game(self):  # type: ignore[no-untyped-def]  # noqa: ANN201
         possible_start_game_buttons = [self.get_start_game_button, self.get_play_with_button]
@@ -202,7 +221,7 @@ class CodenamesGamePlayerAdapter:
         number_selector.click()
         sleep(0.5)
 
-        def get_number_option() -> WebElement:
+        def get_number_option() -> Locator:
             return self.get_number_option(number_selector, clue.card_amount)
 
         number_to_select = self.poll_element(get_number_option)
@@ -221,7 +240,7 @@ class CodenamesGamePlayerAdapter:
             multi_click(end_guessing_button, times=10, warn=False)
         else:
 
-            def get_card_picker() -> WebElement:
+            def get_card_picker() -> Locator:
                 return self.get_card_picker(guess.card_index)
 
             picker = self.poll_element(get_card_picker)
@@ -229,90 +248,97 @@ class CodenamesGamePlayerAdapter:
         sleep(1.5)
         return self
 
-    def close(self):  # type: ignore[no-untyped-def]  # noqa: ANN201
-        try:  # noqa: SIM105
-            self.driver.close()
-        except:  # pylint: disable=bare-except  # noqa: E722, S110
-            pass
+    def close(self) -> None:
+        try:
+            self._browser.close()
+        except PlaywrightError as e:
+            log.debug(f"Failed to close browser: {e}")  # noqa: G004
+        _PLAYWRIGHT.release()
 
     # Elements #
 
-    def get_create_room_button(self) -> WebElement:
-        return self.driver.find_element(by=By.LINK_TEXT, value="CREATE ROOM")
+    def _find(self, locator: Locator) -> Locator:
+        """Return the first match, raising if nothing is attached within the implicit wait."""
+        first = locator.first
+        first.wait_for(state="attached", timeout=self._implicit_wait_ms)
+        return first
 
-    def get_play_with_button(self) -> WebElement:
-        return self.driver.find_element(By.XPATH, value="//button[contains(text(),'Play with')]")
+    def _find_by_text(self, tag: str, text: str, root: Page | Locator | None = None) -> Locator:
+        root = root or self.page
+        return self._find(root.locator(f"xpath=.//{tag}[contains(text(),'{text}')]"))
 
-    def get_start_game_button(self) -> WebElement:
-        return self.driver.find_element(By.XPATH, value="//button[contains(text(),'Start New Game')]")
+    def get_create_room_button(self) -> Locator:
+        return self._find(self.page.get_by_role("link", name="CREATE ROOM", exact=True))
 
-    def get_login_submit_button(self) -> WebElement:
-        return self.driver.find_element(by=By.CSS_SELECTOR, value="button[type='submit']")
+    def get_play_with_button(self) -> Locator:
+        return self._find_by_text("button", "Play with")
 
-    def get_nickname_input(self) -> WebElement:
-        return self.driver.find_element(by=By.ID, value="nickname-input")
+    def get_start_game_button(self) -> Locator:
+        return self._find_by_text("button", "Start New Game")
 
-    def get_full_settings_button(self) -> WebElement:
-        return self.driver.find_element(by=By.XPATH, value="//button[contains(text(),'Full Settings')]")
+    def get_login_submit_button(self) -> Locator:
+        return self._find(self.page.locator("button[type='submit']"))
 
-    def get_language_selector(self) -> WebElement:
-        return self.driver.find_element(by=By.XPATH, value="//*[contains(text(),'Select language of words')]")
+    def get_nickname_input(self) -> Locator:
+        return self._find(self.page.locator("#nickname-input"))
 
-    def get_language_option(self, language_code: str) -> WebElement:
-        return self.driver.find_element(by=By.CLASS_NAME, value=language_code)
+    def get_full_settings_button(self) -> Locator:
+        return self._find_by_text("button", "Full Settings")
 
-    def get_team_window(self) -> WebElement:
+    def get_language_selector(self) -> Locator:
+        return self._find_by_text("*", "Select language of words")
+
+    def get_language_option(self, language_code: str) -> Locator:
+        return self._find(self.page.locator(f".{language_code}"))
+
+    def get_team_window(self) -> Locator:
         team_window_id = f"teamBoard-{self.player.team.value.lower()}"
-        return self.driver.find_element(by=By.ID, value=team_window_id)
+        return self._find(self.page.locator(f"#{team_window_id}"))
 
-    def get_join_button(self) -> WebElement:
+    def get_join_button(self) -> Locator:
         team_window = self.poll_element(self.get_team_window)
         role_name = "Spymaster" if isinstance(self.player, Spymaster) else "Operative"
-        join_button_text = f"Join as {role_name}"
-        return team_window.find_element(by=By.XPATH, value=f".//*[contains(text(),'{join_button_text}')]")
+        return self._find_by_text("*", f"Join as {role_name}", root=team_window)
 
-    def get_players_button(self) -> WebElement:
-        return self.driver.find_element(by=By.XPATH, value="//*[contains(text(),'Players')]")
+    def get_players_button(self) -> Locator:
+        return self._find_by_text("*", "Players")
 
-    def get_clip_input(self) -> WebElement:
-        return self.driver.find_element(by=By.ID, value="clip-input")
+    def get_clip_input(self) -> Locator:
+        return self._find(self.page.locator("#clip-input"))
 
-    def get_card_containers(self) -> list[WebElement]:
-        card_elements = self.driver.find_elements(by=By.CLASS_NAME, value="card")
-        card_elements = [element for element in card_elements if element.text != ""]
-        if len(card_elements) < 25:  # noqa: PLR2004
-            msg = f"Expected 25 cards, loaded {len(card_elements)}"
+    def get_card_containers(self) -> list[Locator]:
+        card_texts = self.page.locator(".card").all_inner_texts()
+        cards_with_text = [text for text in card_texts if text != ""]
+        if len(cards_with_text) < 25:  # noqa: PLR2004
+            msg = f"Expected 25 cards, loaded {len(cards_with_text)}"
             raise ValueError(msg)
-        return self.driver.find_elements(By.XPATH, value="//div[@role='img']")
+        return self.page.locator("xpath=//div[@role='img']").all()
 
-    def get_clue_input(self) -> WebElement:
-        return self.driver.find_element(By.CSS_SELECTOR, value="input[name='clue']")
+    def get_clue_input(self) -> Locator:
+        return self._find(self.page.locator("input[name='clue']"))
 
-    def get_number_wrapper(self) -> WebElement:
-        return self.driver.find_element(By.CLASS_NAME, value="numSelect-wrapper")
+    def get_number_wrapper(self) -> Locator:
+        return self._find(self.page.locator(".numSelect-wrapper"))
 
-    def get_number_option(self, container: WebElement, number: int) -> WebElement:
-        number_css_selector = f".//div[contains(text(),'{number}')]"
-        return container.find_element(By.XPATH, value=number_css_selector)
+    def get_number_option(self, container: Locator, number: int) -> Locator:
+        return self._find_by_text("div", str(number), root=container)
 
-    def get_give_clue_button(self) -> WebElement:
-        return self.driver.find_element(by=By.XPATH, value="//button[contains(text(),'Give Clue')]")
+    def get_give_clue_button(self) -> Locator:
+        return self._find_by_text("button", "Give Clue")
 
-    def get_card_picker(self, card_index: int) -> WebElement:
-        picker_xpath = f"//button[@tabindex='{card_index}']"
-        return self.driver.find_element(By.XPATH, value=picker_xpath)
+    def get_card_picker(self, card_index: int) -> Locator:
+        return self._find(self.page.locator(f"button[tabindex='{card_index}']"))
 
-    def get_end_guessing_button(self) -> WebElement:
-        end_guessing_xpath = "//button[contains(text(),'End Guessing')]"
-        return self.driver.find_element(by=By.XPATH, value=end_guessing_xpath)
+    def get_end_guessing_button(self) -> Locator:
+        return self._find_by_text("button", "End Guessing")
 
-    def get_clue_text(self) -> WebElement:
+    def get_clue_text(self) -> Locator:
         xpath = "/html/body/div/div/div/div/div[3]/div/main/div[2]/main/div/article/p[1]"
-        return self.driver.find_element(by=By.XPATH, value=xpath)
+        return self._find(self.page.locator(f"xpath={xpath}"))
 
-    def get_cards_text(self) -> WebElement:
+    def get_cards_text(self) -> Locator:
         xpath = "/html/body/div/div/div/div/div[3]/div/main/div[2]/main/div/article/p[2]"
-        return self.driver.find_element(by=By.XPATH, value=xpath)
+        return self._find(self.page.locator(f"xpath={xpath}"))
 
     # Other #
 
@@ -355,7 +381,7 @@ class CodenamesGamePlayerAdapter:
         log.debug("Polling for clue given...")
         clue_text = self.poll_element(self.get_clue_text, timeout_sec=180, poll_interval_sec=2)
         cards_text = self.poll_element(self.get_cards_text)
-        return Clue(word=clue_text.text.strip(), card_amount=int(cards_text.text[0]))
+        return Clue(word=clue_text.inner_text().strip(), card_amount=int(cards_text.inner_text()[0]))
 
     def detect_visibility_change(self, revealed_card_indexes: set[int]) -> int | None:
         log.debug("Looking for visibility change...")

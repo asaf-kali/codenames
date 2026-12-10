@@ -11,14 +11,14 @@ repos:
       - id: check-added-large-files
   - repo: local
     hooks:
+      - id: check-lock
+        name: check uv lock file is synced with pyproject.toml
+        entry: "just check-lock"
+        language: system
+        pass_filenames: false
       - id: check-ruff
         name: check ruff lint and formatting
         entry: "just check-ruff"
-        language: system
-        pass_filenames: false
-      - id: check-mypy
-        name: check mypy typing
-        entry: "just check-mypy"
         language: system
         pass_filenames: false
       - id: check-ty
@@ -26,8 +26,8 @@ repos:
         entry: "just check-ty"
         language: system
         pass_filenames: false
-      - id: check-lock
-        name: check uv lock file is synced with pyproject.toml
-        entry: "just check-lock"
+      - id: check-mypy
+        name: check mypy typing
+        entry: "just check-mypy"
         language: system
         pass_filenames: false

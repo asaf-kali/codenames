@@ -7,8 +7,12 @@ install: install-dev lint test
 install-all:
     uv sync --all-groups --all-extras
 
-install-dev: install-all
+install-dev: install-all install-browsers
     {{ RUN }} pre-commit install
+
+# Browsers for web tests (playwright). Pass --with-deps to also install system libraries (needs sudo).
+install-browsers *args:
+    {{ RUN }} playwright install {{ args }} chromium
 
 # Lock
 

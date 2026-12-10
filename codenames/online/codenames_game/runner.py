@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import logging
-from threading import Semaphore, Thread
 from typing import ContextManager, Iterable  # noqa: UP035
 
 from codenames.classic.runner import ClassicGamePlayers, ClassicGameRunner
@@ -46,7 +45,6 @@ class CodenamesGameRunner(ContextManager):  # type: ignore[type-arg]
         self._show_host = show_host
         self.game_configs = game_configs or GameConfigs()
         self._running_game_url: str | None = None
-        self._auto_start_semaphore = Semaphore()
 
     @property
     def host_connected(self) -> bool:
@@ -68,24 +66,18 @@ class CodenamesGameRunner(ContextManager):  # type: ignore[type-arg]
         return tuple(player for player in self.players if isinstance(player, Agent))
 
     def __exit__(self, __exc_type, __exc_value, __traceback):  # type: ignore[no-untyped-def]  # noqa: ANN001, ANN204, PYI063
-        self.close()  # type: ignore[no-untyped-call]
+        self.close()
 
     def auto_start(self) -> ClassicGameRunner:
-        number_of_guests = 3
-        self._auto_start_semaphore = Semaphore(value=number_of_guests)
+        # Guests join sequentially: Playwright adapters must be driven from the thread that created them.
         for player in self.players:
             if not self.host_connected and isinstance(player, Spymaster):
                 self.host_game(host_player=player, game_configs=self.game_configs)
             else:
-                self._auto_start_semaphore.acquire()  # pylint: disable=consider-using-with
-                log.debug("Semaphore acquired.")
-                self.add_to_game(guest_player=player, multithreaded=True)
+                self.add_to_game(guest_player=player)
         if not self._running_game_url:
             raise ValueError("Game not running after auto start.")  # noqa: EM101, TRY003
-        for i in range(number_of_guests):
-            self._auto_start_semaphore.acquire()  # pylint: disable=consider-using-with
-            log.debug(f"Thread {i} done.")  # noqa: G004
-        log.info(f"All {number_of_guests} joined, starting.")  # noqa: G004
+        log.info("All players joined, starting.")
         return self.run_game()
 
     def all_players_screenshots(self, tag: str):  # type: ignore[no-untyped-def]  # noqa: ANN201
@@ -129,7 +121,7 @@ class CodenamesGameRunner(ContextManager):  # type: ignore[type-arg]
         log.info(f"Game URL: {self._running_game_url}")  # noqa: G004
         return self
 
-    def add_to_game(self, guest_player: Player, multithreaded: bool = False) -> CodenamesGameRunner:  # type: ignore[type-arg]  # noqa: FBT001, FBT002
+    def add_to_game(self, guest_player: Player) -> CodenamesGameRunner:  # type: ignore[type-arg]
         if not self._running_game_url:
             raise IllegalOperation("Can't join game before hosting initiated. Call host_game() first.")  # noqa: EM101, TRY003
         if self.has_joined_game(guest_player):
@@ -137,25 +129,18 @@ class CodenamesGameRunner(ContextManager):  # type: ignore[type-arg]
             return self
         if isinstance(guest_player, Agent):
             log.debug("Not adding agent guest to online game.")
-            self._auto_start_semaphore.release()
-            return self
-        if multithreaded:
-            thread = Thread(target=self.add_to_game, args=[guest_player, False], daemon=True)
-            thread.start()
             return self
         guest = CodenamesGamePlayerAdapter(player=guest_player, game_url=self._running_game_url)
         guest.open().login().choose_role()  # type: ignore[no-untyped-call]
         self.guests.append(guest)
-        self._auto_start_semaphore.release()
-        log.debug("Semaphore release")
         return self
 
-    def close(self):  # type: ignore[no-untyped-def]  # noqa: ANN201
+    def close(self) -> None:
         log.info("Closing online manager...")
         for guest in self.guests:
-            guest.close()  # type: ignore[no-untyped-call]
+            guest.close()
         if self.host_connected:
-            self.host.close()  # type: ignore[no-untyped-call]
+            self.host.close()
 
     def has_joined_game(self, player: Player) -> bool:  # type: ignore[type-arg]
         return any(adapter.player == player for adapter in self.adapters)

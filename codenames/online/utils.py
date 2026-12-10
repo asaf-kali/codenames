@@ -3,10 +3,9 @@ import time
 from time import sleep
 from typing import Callable  # noqa: UP035
 
-from selenium.webdriver.remote.webelement import WebElement
+from playwright.sync_api import Locator
 
 log = logging.getLogger(__name__)
-CLEAR = "\b\b\b\b\b"
 
 
 class PollingTimeout(Exception):  # noqa: N818
@@ -17,18 +16,15 @@ class PollingTimeout(Exception):  # noqa: N818
         super().__init__(f"Polling timeout after {passed:.2f} seconds (timeout was {timeout_sec})")
 
 
-def fill_input(element: WebElement, value: str):  # type: ignore[no-untyped-def]  # noqa: ANN201
-    element.send_keys(CLEAR)
-    element.send_keys(CLEAR)
-    sleep(0.1)
-    element.send_keys(value)
+def fill_input(element: Locator, value: str) -> None:
+    element.fill(value)
     sleep(0.1)
 
 
-def multi_click(element: WebElement, times: int = 3, warn: bool = False):  # type: ignore[no-untyped-def]  # noqa: ANN201, FBT001, FBT002
+def multi_click(element: Locator, times: int = 3, *, warn: bool = False) -> None:
     for _ in range(times):
         try:
-            element.click()
+            element.click(timeout=1000)
             log.debug("Element clicked")
             sleep(0.1)
         except Exception:  # pylint: disable=broad-except  # noqa: BLE001

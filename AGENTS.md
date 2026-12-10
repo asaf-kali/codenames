@@ -9,7 +9,7 @@ Published to PyPI as `codenames`.
 - `codenames/generic/` - game-agnostic core: board, card, move, player, state, runner. Heavily generic over
   card color `C`, team `T` and state `S` (PEP 695 type parameters).
 - `codenames/classic/`, `codenames/duet/`, `codenames/mini/` - game variants built on `generic`.
-- `codenames/online/` - Selenium adapter playing on codenames.game (optional `web` extra).
+- `codenames/online/` - Playwright adapter playing on codenames.game (optional `web` extra).
 - `codenames/utils/` - vocabulary and helpers.
 - `tests/` - pytest suite, mirrors the package layout. `tests/utils/players/` has scripted (dictated) and cheater
   players for driving games in tests.
@@ -39,7 +39,7 @@ When writing or refactoring code:
 
 ## Tests
 
-- Web tests (`@pytest.mark.web`) hit the real codenames.game site and need Chrome. CI runs them on `main` only,
+- Web tests (`@pytest.mark.web`) hit the real codenames.game site and need a browser (`just install-browsers`). CI runs them on `main` only,
   or on any branch via `gh workflow run pipeline.yml --ref <branch> -f web=true`.
 
 ## Commits and releases
