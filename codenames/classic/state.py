@@ -36,25 +36,25 @@ class ClassicPlayerState(PlayerState[ClassicColor, ClassicTeam]):
 
     @field_validator("board", mode="before")
     @classmethod
-    def parse_board(cls, v: Any) -> ClassicBoard:
+    def parse_board(cls, v: Any) -> ClassicBoard:  # noqa: ANN401
         return ClassicBoard.model_validate(v)
 
     @field_validator("current_team", mode="before")
     @classmethod
-    def parse_current_team(cls, v: Any) -> ClassicTeam:
+    def parse_current_team(cls, v: Any) -> ClassicTeam:  # noqa: ANN401
         return ClassicTeam(v)
 
     @field_validator("given_clues", mode="before")
     @classmethod
-    def parse_given_clues(cls, v: Any) -> list[ClassicGivenClue]:
+    def parse_given_clues(cls, v: Any) -> list[ClassicGivenClue]:  # noqa: ANN401
         clues = [ClassicGivenClue.model_validate(value) for value in v]
-        return clues
+        return clues  # noqa: RET504
 
     @field_validator("given_guesses", mode="before")
     @classmethod
-    def parse_given_guesses(cls, v: Any) -> list[ClassicGivenGuess]:
+    def parse_given_guesses(cls, v: Any) -> list[ClassicGivenGuess]:  # noqa: ANN401
         guesses = [ClassicGivenGuess.model_validate(value) for value in v]
-        return guesses
+        return guesses  # noqa: RET504
 
 
 class ClassicSpymasterState(ClassicPlayerState, SpymasterState[ClassicColor, ClassicTeam]):
@@ -77,7 +77,7 @@ class ClassicGameState(ClassicSpymasterState):
     @classmethod
     def from_board(cls, board: ClassicBoard) -> Self:
         if not board.is_clean:
-            raise ValueError("Board must be clean.")
+            raise ValueError("Board must be clean.")  # noqa: EM101, TRY003
         first_team = _determine_first_team(board)
         score = _build_score(board)
         return cls(
@@ -112,7 +112,7 @@ class ClassicGameState(ClassicSpymasterState):
         )
 
     @property
-    def last_given_clue(self) -> GivenClue:
+    def last_given_clue(self) -> GivenClue:  # type: ignore[type-arg]
         return self.given_clues[-1]
 
     @property
@@ -123,17 +123,17 @@ class ClassicGameState(ClassicSpymasterState):
         if self.is_game_over:
             raise GameIsOver
         if self.current_player_role != PlayerRole.SPYMASTER:
-            raise InvalidTurn("It's not the Spymaster's turn now!")
+            raise InvalidTurn("It's not the Spymaster's turn now!")  # noqa: EM101, TRY003
         self.clues.append(clue)
         if clue.card_amount == QUIT_GAME:
             log.info("Spymaster quit the game")
-            self._team_quit()
+            self._team_quit()  # type: ignore[no-untyped-call]
             return None
         formatted_clue_word = canonical_format(clue.word)
         if formatted_clue_word in self.illegal_clue_words:
-            raise InvalidClue("Clue word is on board or was already used!")
+            raise InvalidClue("Clue word is on board or was already used!")  # noqa: EM101, TRY003
         given_clue = ClassicGivenClue(word=formatted_clue_word, card_amount=clue.card_amount, team=self.current_team)
-        log.info(f"Spymaster: {wrap(clue.word)} {clue.card_amount} card(s)")
+        log.info(f"Spymaster: {wrap(clue.word)} {clue.card_amount} card(s)")  # noqa: G004
         self.given_clues.append(given_clue)
         self.left_guesses = given_clue.card_amount + 1
         self.current_player_role = PlayerRole.OPERATIVE
@@ -143,18 +143,18 @@ class ClassicGameState(ClassicSpymasterState):
         if self.is_game_over:
             raise GameIsOver
         if self.current_player_role != PlayerRole.OPERATIVE:
-            raise InvalidTurn("It's not the Operative's turn now!")
+            raise InvalidTurn("It's not the Operative's turn now!")  # noqa: EM101, TRY003
         if guess.card_index == PASS_GUESS:
             log.info("Operative passed the turn")
             self._end_turn()
             return None
         if guess.card_index == QUIT_GAME:
             log.info("Operative quit the game")
-            self._team_quit()
+            self._team_quit()  # type: ignore[no-untyped-call]
             return None
         guessed_card = self._reveal_guessed_card(guess)
         given_guess = ClassicGivenGuess(guessed_card=guessed_card, for_clue=self.last_given_clue)
-        log.info(f"Operative: {given_guess}")
+        log.info(f"Operative: {given_guess}")  # noqa: G004
         self.given_guesses.append(given_guess)
         self._update_score(given_guess)
         if self.is_game_over:
@@ -176,24 +176,24 @@ class ClassicGameState(ClassicSpymasterState):
         try:
             guessed_card = self.board[guess.card_index]
         except (IndexError, CardNotFoundError) as e:
-            raise InvalidGuess("Given card index is out of range!") from e
+            raise InvalidGuess("Given card index is out of range!") from e  # noqa: EM101, TRY003
         if guessed_card.revealed:
-            raise InvalidGuess("Given card is already revealed!")
+            raise InvalidGuess("Given card is already revealed!")  # noqa: EM101, TRY003
         guessed_card.revealed = True
         return guessed_card
 
-    def _end_turn(self, switch_role: bool = True):
+    def _end_turn(self, switch_role: bool = True):  # type: ignore[no-untyped-def]  # noqa: ANN202, FBT001, FBT002
         self.left_guesses = 0
         self.current_team = self.current_team.opponent
         if switch_role:
             self.current_player_role = self.current_player_role.other
 
-    def _team_quit(self):
+    def _team_quit(self):  # type: ignore[no-untyped-def]  # noqa: ANN202
         winner_color = self.current_team.opponent
         self.winner = Winner(team=winner_color, reason=WinningReason.OPPONENT_QUIT)
         self._end_turn()
 
-    def _update_score(self, given_guess: ClassicGivenGuess):
+    def _update_score(self, given_guess: ClassicGivenGuess):  # type: ignore[no-untyped-def]  # noqa: ANN202
         card_color = given_guess.guessed_card.color
         if card_color == ClassicColor.NEUTRAL:
             return
@@ -217,4 +217,4 @@ def _build_score(board: ClassicBoard) -> Score:
     blue_score = TeamScore(total=len(board.blue_cards), revealed=len(board.revealed_cards_for_color(ClassicColor.BLUE)))
     red_score = TeamScore(total=len(board.red_cards), revealed=len(board.revealed_cards_for_color(ClassicColor.RED)))
     score = Score(blue=blue_score, red=red_score)
-    return score
+    return score  # noqa: RET504

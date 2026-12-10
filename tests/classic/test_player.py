@@ -12,14 +12,14 @@ from tests.classic.utils.dictated import (
 )
 
 
-def test_player_team_card_color():
+def test_player_team_card_color():  # type: ignore[no-untyped-def]  # noqa: ANN201
     p1 = ClassicPlayer("Player 1", team=ClassicTeam.RED)
     p2 = ClassicPlayer("Player 2", team=ClassicTeam.BLUE)
     assert p1.team.as_card_color == ClassicColor.RED
     assert p2.team.as_card_color == ClassicColor.BLUE
 
 
-def test_play_to_string():
+def test_play_to_string():  # type: ignore[no-untyped-def]  # noqa: ANN201
     p1 = ClassicDictatedOperative(guesses=[], name="Player 1", team=ClassicTeam.RED)
     p2 = ClassicDictatedSpymaster(clues=[], name="Player 2", team=ClassicTeam.BLUE)
 
@@ -27,7 +27,7 @@ def test_play_to_string():
     assert str(p2) == "Player 2 | Blue Classic Dictated Spymaster"
 
 
-def test_game_players_builder():
+def test_game_players_builder():  # type: ignore[no-untyped-def]  # noqa: ANN201
     blue_spymaster = ClassicDictatedSpymaster(clues=[], name="Blue Spymaster", team=ClassicTeam.BLUE)
     blue_operative = ClassicDictatedOperative(guesses=[], name="Blue Operative", team=ClassicTeam.BLUE)
     red_spymaster = ClassicDictatedSpymaster(clues=[], name="Red Spymaster", team=ClassicTeam.RED)
@@ -39,26 +39,26 @@ def test_game_players_builder():
     assert players.red_team == TeamPlayers(red_spymaster, red_operative)
 
 
-def test_game_players_builder_raises_if_not_enough_players():
+def test_game_players_builder_raises_if_not_enough_players():  # type: ignore[no-untyped-def]  # noqa: ANN201
     blue_spymaster = ClassicDictatedSpymaster(clues=[], name="Blue Spymaster", team=ClassicTeam.BLUE)
     blue_operative = ClassicDictatedOperative(guesses=[], name="Blue Operative", team=ClassicTeam.BLUE)
     red_spymaster = ClassicDictatedSpymaster(clues=[], name="Red Spymaster", team=ClassicTeam.RED)
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError):  # noqa: PT011
         ClassicGamePlayers.from_collection(blue_spymaster, blue_operative, red_spymaster)
 
 
-def test_game_players_builder_raises_if_operative_missing_from_team():
+def test_game_players_builder_raises_if_operative_missing_from_team():  # type: ignore[no-untyped-def]  # noqa: ANN201
     blue_spymaster = ClassicDictatedSpymaster(clues=[], name="Blue Spymaster", team=ClassicTeam.BLUE)
     blue_operative = ClassicDictatedOperative(guesses=[], name="Blue Operative", team=ClassicTeam.BLUE)
     red_spymaster = ClassicDictatedSpymaster(clues=[], name="Red Spymaster", team=ClassicTeam.RED)
     blue_operative_2 = ClassicDictatedOperative(guesses=[], name="Blue Operative 2", team=ClassicTeam.BLUE)
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError):  # noqa: PT011
         ClassicGamePlayers.from_collection(blue_spymaster, blue_operative, red_spymaster, blue_operative_2)
 
 
-def test_get_player():
+def test_get_player():  # type: ignore[no-untyped-def]  # noqa: ANN201
     blue_spymaster = ClassicDictatedSpymaster(clues=[], name="Blue Spymaster", team=ClassicTeam.BLUE)
     blue_operative = ClassicDictatedOperative(guesses=[], name="Blue Operative", team=ClassicTeam.BLUE)
     red_spymaster = ClassicDictatedSpymaster(clues=[], name="Red Spymaster", team=ClassicTeam.RED)
@@ -72,7 +72,7 @@ def test_get_player():
     assert red_operative_2 == red_operative
 
 
-def test_game_players_properties():
+def test_game_players_properties():  # type: ignore[no-untyped-def]  # noqa: ANN201
     blue_spymaster = ClassicDictatedSpymaster(clues=[], name="Blue Spymaster", team=ClassicTeam.BLUE)
     blue_operative = ClassicDictatedOperative(guesses=[], name="Blue Operative", team=ClassicTeam.BLUE)
     red_spymaster = ClassicDictatedSpymaster(clues=[], name="Red Spymaster", team=ClassicTeam.RED)
@@ -83,9 +83,9 @@ def test_game_players_properties():
     assert players.operatives == (blue_operative, red_operative)
 
 
-def test_team_raises_if_spymaster_and_operative_have_different_teams():
+def test_team_raises_if_spymaster_and_operative_have_different_teams():  # type: ignore[no-untyped-def]  # noqa: ANN201
     blue_spymaster = ClassicDictatedSpymaster(clues=[], name="Blue Spymaster", team=ClassicTeam.BLUE)
     red_operative = ClassicDictatedOperative(guesses=[], name="Red Operative", team=ClassicTeam.RED)
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError):  # noqa: PT011
         TeamPlayers(spymaster=blue_spymaster, operative=red_operative)

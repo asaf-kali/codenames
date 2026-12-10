@@ -7,7 +7,6 @@ from pydantic import BaseModel, computed_field
 
 
 class CardColor(StrEnum):
-
     @property
     def emoji(self) -> str:
         raise NotImplementedError
@@ -25,7 +24,7 @@ class Card[C: CardColor](BaseModel, abc.ABC):
         # result += " V" if self.revealed else " X"
         return result
 
-    def __hash__(self):
+    def __hash__(self):  # type: ignore[no-untyped-def]  # noqa: ANN204
         return hash(f"{self.word}{self.color}{self.revealed}")
 
     @property

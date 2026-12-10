@@ -1,4 +1,4 @@
-from typing import Iterable, Optional
+from typing import Iterable, Optional  # noqa: UP035
 from unittest.mock import Mock
 
 from codenames.classic.board import ClassicBoard
@@ -17,13 +17,13 @@ from tests.classic.utils.dictated import (
 from tests.utils.players.dictated import DictatedTurn
 
 
-def run_game(
+def run_game(  # noqa: PLR0913
     board: ClassicBoard,
     all_turns: list[DictatedTurn],
-    clue_given_sub: Optional[ClueGivenSubscriber] = None,
-    guess_given_sub: Optional[GuessGivenSubscriber] = None,
-    on_clue_given_mock: Optional[Mock] = None,
-    on_guess_given_mock: Optional[Mock] = None,
+    clue_given_sub: Optional[ClueGivenSubscriber] = None,  # noqa: UP007
+    guess_given_sub: Optional[GuessGivenSubscriber] = None,  # noqa: UP007
+    on_clue_given_mock: Optional[Mock] = None,  # noqa: UP007
+    on_guess_given_mock: Optional[Mock] = None,  # noqa: UP007
 ) -> ClassicGameRunner:
     players = build_players(all_turns=all_turns)
     runner = ClassicGameRunner(players=players, board=board)
@@ -33,9 +33,9 @@ def run_game(
         runner.guess_given_subscribers.append(guess_given_sub)
     for player in players:
         if on_clue_given_mock:
-            player.on_clue_given = on_clue_given_mock  # type: ignore
+            player.on_clue_given = on_clue_given_mock  # type: ignore  # noqa: PGH003
         if on_guess_given_mock:
-            player.on_guess_given = on_guess_given_mock  # type: ignore
+            player.on_guess_given = on_guess_given_mock  # type: ignore  # noqa: PGH003
     runner.run_game()
     return runner
 

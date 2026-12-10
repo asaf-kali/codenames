@@ -5,33 +5,29 @@ repos:
     rev: v4.1.0
     hooks:
       - id: trailing-whitespace
+        exclude: ^\.gitignore$
       - id: end-of-file-fixer
       - id: check-yaml
       - id: check-added-large-files
   - repo: local
     hooks:
       - id: check-ruff
-        name: check ruff standard
-        entry: "make check-ruff"
-        language: system
-        pass_filenames: false
-      - id: check-black
-        name: check black formatting
-        entry: "make check-black"
-        language: system
-        pass_filenames: false
-      - id: check-isort
-        name: check isort formatting
-        entry: "make check-isort"
+        name: check ruff lint and formatting
+        entry: "just check-ruff"
         language: system
         pass_filenames: false
       - id: check-mypy
         name: check mypy typing
-        entry: "make check-mypy"
+        entry: "just check-mypy"
         language: system
         pass_filenames: false
-      - id: check-poetry-lock
-        name: check poetry lock file is synced with pyproject.toml
-        entry: "make lock-check"
+      - id: check-ty
+        name: check ty typing
+        entry: "just check-ty"
+        language: system
+        pass_filenames: false
+      - id: check-lock
+        name: check uv lock file is synced with pyproject.toml
+        entry: "just check-lock"
         language: system
         pass_filenames: false

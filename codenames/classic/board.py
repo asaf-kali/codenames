@@ -15,7 +15,6 @@ log = logging.getLogger(__name__)
 
 
 class ClassicBoard(Board[ClassicColor]):
-
     @property
     def red_cards(self) -> ClassicCards:
         return self.cards_for_color(ClassicColor.RED)
@@ -49,7 +48,7 @@ class ClassicBoard(Board[ClassicColor]):
         if seed:
             random.seed(seed)
 
-        first_team = first_team or random.choice(list(ClassicTeam))  # type: ignore[assignment]
+        first_team = first_team or random.choice(list(ClassicTeam))  # type: ignore[assignment]  # noqa: S311
         red_amount = blue_amount = board_size // 3
         if first_team == ClassicTeam.RED:
             red_amount += 1

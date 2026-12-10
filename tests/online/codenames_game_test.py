@@ -18,8 +18,8 @@ def get_cheaters() -> ClassicGamePlayers:
 
 @pytest.mark.web
 @pytest.mark.flaky(retries=3)
-def test_full_codenames_game_flow():
-    reset_screenshot_run()
+def test_full_codenames_game_flow():  # type: ignore[no-untyped-def]  # noqa: ANN201
+    reset_screenshot_run()  # type: ignore[no-untyped-call]
     players = get_cheaters()
     with CodenamesGameRunner(*players.spymasters, *players.operatives, show_host=False) as manager:
         runner = manager.auto_start()

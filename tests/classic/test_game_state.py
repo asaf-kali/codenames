@@ -15,7 +15,7 @@ from codenames.utils.vocabulary.languages import SupportedLanguage
 from tests.utils.moves import ClueMove, GuessMove, Move, PassMove, get_moves
 
 
-def test_game_state_flow(board_10: ClassicBoard):
+def test_game_state_flow(board_10: ClassicBoard):  # type: ignore[no-untyped-def]  # noqa: ANN201, PLR0915
     game_state = ClassicGameState.from_board(board=board_10)
     assert game_state.current_team == ClassicTeam.BLUE
     assert game_state.current_player_role == PlayerRole.SPYMASTER
@@ -24,7 +24,7 @@ def test_game_state_flow(board_10: ClassicBoard):
     # Round 1 - blue team
     game_state.process_clue(Clue(word="Clue 1", card_amount=2))
     assert game_state.current_team == ClassicTeam.BLUE
-    assert game_state.current_player_role == PlayerRole.OPERATIVE
+    assert game_state.current_player_role == PlayerRole.OPERATIVE  # type: ignore[comparison-overlap]
     assert game_state.left_guesses == 3
     assert len(_get_moves(game_state)) == 1
 
@@ -138,7 +138,7 @@ def test_game_state_flow(board_10: ClassicBoard):
     assert _get_moves(game_state.operative_state) == expected_moves
 
 
-def test_game_state_json_serialization_and_load(board_10: ClassicBoard):
+def test_game_state_json_serialization_and_load(board_10: ClassicBoard):  # type: ignore[no-untyped-def]  # noqa: ANN201
     game_state = ClassicGameState.from_board(board=board_10)
     game_state.process_clue(Clue(word="A", card_amount=2))
     game_state.process_guess(Guess(card_index=0))
@@ -159,6 +159,6 @@ def _get_moves(state: ClassicPlayerState) -> list[Move]:
     )
 
 
-def test_game_state_from_language():
+def test_game_state_from_language():  # type: ignore[no-untyped-def]  # noqa: ANN201
     game_state = ClassicGameState.from_language(language=SupportedLanguage.ENGLISH)
     assert len(game_state.board.cards) == 25

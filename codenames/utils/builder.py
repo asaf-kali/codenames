@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import random
-from typing import Collection, NamedTuple
+from typing import Collection, NamedTuple  # noqa: UP035
 
 
 class ExtractResult[T](NamedTuple):

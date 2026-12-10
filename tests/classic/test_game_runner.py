@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 from codenames.classic.board import ClassicBoard
 from codenames.classic.color import ClassicColor
 from codenames.classic.runner import ClassicGameRunner
-from codenames.classic.state import ClassicOperativeState
+from codenames.classic.state import ClassicOperativeState  # noqa: TC001
 from codenames.classic.team import ClassicTeam
 from codenames.classic.types import ClassicGivenClue, ClassicGivenGuess
 from codenames.classic.winner import Winner, WinningReason
@@ -17,7 +17,7 @@ from tests.utils.hooks import hook_method
 from tests.utils.players.dictated import DictatedTurn
 
 
-def test_game_runner_notifies_all_players_on_clue_given(board_10: ClassicBoard):
+def test_game_runner_notifies_all_players_on_clue_given(board_10: ClassicBoard):  # type: ignore[no-untyped-def]  # noqa: ANN201
     all_turns = [
         DictatedTurn(clue=Clue(word="A", card_amount=2), guesses=[0, 1, 2]),
         DictatedTurn(clue=Clue(word="B", card_amount=1), guesses=[4, 9]),
@@ -55,7 +55,7 @@ def test_game_runner_notifies_all_players_on_clue_given(board_10: ClassicBoard):
     }
 
 
-def test_game_starts_with_team_with_most_cards(board_10: ClassicBoard):
+def test_game_starts_with_team_with_most_cards(board_10: ClassicBoard):  # type: ignore[no-untyped-def]  # noqa: ANN201
     players = build_players(
         all_turns=[
             DictatedTurn(clue=Clue(word="A", card_amount=2), guesses=[9]),
@@ -70,7 +70,7 @@ def test_game_starts_with_team_with_most_cards(board_10: ClassicBoard):
     assert runner.winner == Winner(team=ClassicTeam.BLUE, reason=WinningReason.OPPONENT_HIT_ASSASSIN)
 
 
-def test_game_runner_spymaster_state(board_10: ClassicBoard):
+def test_game_runner_spymaster_state(board_10: ClassicBoard):  # type: ignore[no-untyped-def]  # noqa: ANN201
     all_turns = [
         DictatedTurn(clue=Clue(word="A", card_amount=2), guesses=[0, 1, 2]),
         DictatedTurn(clue=Clue(word="B", card_amount=1), guesses=[4, 9]),
@@ -103,7 +103,7 @@ def test_game_runner_spymaster_state(board_10: ClassicBoard):
     assert game_state_2.given_clue_words == ("a",)
 
 
-def test_game_runner_operative_state(board_10: ClassicBoard):
+def test_game_runner_operative_state(board_10: ClassicBoard):  # type: ignore[no-untyped-def]  # noqa: ANN201
     all_turns = [
         DictatedTurn(clue=Clue(word="A", card_amount=2), guesses=[0, 1, 2]),
         DictatedTurn(clue=Clue(word="B", card_amount=1), guesses=[4, 9]),

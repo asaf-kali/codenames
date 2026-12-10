@@ -1,58 +1,73 @@
-# Poetry
-
-[tool.poetry]
+[project]
 name = "codenames"
 version = "5.5.5"
 description = "Codenames board game logic implementation in python."
-authors = ["Asaf Kali <asaf.kali@mail.huji.ac.il>"]
+authors = [{ name = "Asaf Kali", email = "asaf.kali@mail.huji.ac.il" }]
+requires-python = ">=3.12"
 readme = "README.md"
-include = ["CHANGELOG.md"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+dependencies = [
+    "pydantic>=2.0,<3",
+    "beautifultable>=1.0,<2",
+]
 
-[tool.poetry.urls]
+[project.optional-dependencies]
+web = ["selenium>=4.1,<5"]
+
+[project.urls]
 Homepage = "https://github.com/asaf-kali/codenames"
 Repository = "https://github.com/asaf-kali/codenames"
 Issues = "https://github.com/asaf-kali/codenames/issues"
 
-[tool.poetry.extras]
-web = ["selenium"]
+[dependency-groups]
+test = [
+    "pytest>=7.2,<8",
+    "coverage>=7.2,<8",
+    "pytest-retry>=1.6,<2",
+]
+lint = [
+    "ruff>=0.7",
+    "mypy>=1.13.0",
+    "pylint>=3.3.3",
+    "types-requests>=2.28.11.17,<3",
+    "ty>=0.0.1,<0.1",
+]
+dev = [
+    "pre-commit>=3.2.2",
+    "twine>=5.0",
+    "python-semantic-release>=8.0,<9",
+]
 
-[tool.poetry.dependencies]
-# Core
-python = "^3.12"
-pydantic = "^2.0"
-# CLI
-beautifultable = "^1.0"
-# Web
-selenium = { version = "^4.1", optional = true }
+[tool.uv]
+default-groups = "all"
+package = true
 
-[tool.poetry.group.test.dependencies]
-pytest = "^7.2"
-coverage = "^7.2"
-pytest-retry = "^1.6"
+[tool.uv.build-backend]
+module-root = ""
+source-include = ["CHANGELOG.md"]
 
-[tool.poetry.group.lint.dependencies]
-ruff = ">=0.7"
-black = ">=24.10"
-isort = ">=5.12.0"
-mypy = ">=1.13.0"
-pylint = ">=3.3.3"
-types-requests = "^2.28.11.17"
+[tool.ty.terminal]
+error-on-warning = true
 
-[tool.poetry.group.dev.dependencies]
-pre-commit = ">=3.2.2"
-twine = ">=5.0"
-python-semantic-release = "^8.0"
+[tool.ty.rules]
+unused-ignore-comment = "ignore"
+unused-type-ignore-comment = "ignore"
 
 [build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+requires = ["uv_build>=0.9.15,<0.10.0"]
+build-backend = "uv_build"
 
 # Release
 
 [tool.semantic_release]
-version_toml = ["pyproject.toml:tool.poetry.version"]
+version_toml = ["pyproject.toml:project.version"]
 commit_parser = "emoji"
-build_command = "make build"
+build_command = "uv build"
 commit_author = "Semantic release <semantic-release>"
 commit_message = "🤖 Release [{version}] [skip ci]"
 
@@ -108,60 +123,25 @@ exclude = ["local", ".deployment"]
 [tool.ruff.lint]
 select = ["ALL"]
 ignore = [
-    "ARG",
-    "ANN001",
-    "ANN002",
-    "ANN003",
-    "ANN201",
-    "ANN202",
-    "ANN204",
-    "ANN401",
-    "BLE001",
-    "D",
     "ERA001",
-    "EM101",
-    "FA",
-    "FBT001",
-    "FBT002",
-    "G004",
-    "N818",
-    "PERF203",
-    "PGH003",
-    "PGH004",
-    "PLR0911",
-    "PLR0913",
-    "PLR0915",
-    "PLR2004",
-    "PLW0603",
-    "PT011",
-    "PTH100",
-    "PTH103",
-    "PTH118",
-    "PYI063",
-    "RET504",
-    "RUF001",
-    "RUF012",
-    "S101",
-    "S311",
-    "SIM105",
-    "TC001",
-    "TRY003",
-    "TRY300",
-    "TRY401",
-    "UP035",
+    "RUF100",
+    "COM812",
+    "ISC001",
+    "D",  # docstrings not required
 ]
 
-[tool.black]
-line-length = 120
-
-[tool.isort]
-skip = ["__init__.py"]
-profile = "black"
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "S101",  # assert is the pytest idiom
+    "PLR2004",  # magic values are fine in tests
+]
 
 [tool.mypy]
 ignore_missing_imports = true
 check_untyped_defs = true
 exclude = ["build", "dist", "playground"]
+strict = true
+pretty = true
 
 [tool.pylint]
 max-line-length = 120
@@ -179,6 +159,7 @@ disable = [
     "R0801",
     "R0903",
     "R0917",
+    "C0301",  # line-too-long: handled by ruff
     "W1203",
     "fixme",
     "too-many-arguments",

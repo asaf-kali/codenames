@@ -3,7 +3,7 @@ from __future__ import annotations
 import abc
 import math
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Collection, Iterator
+from typing import TYPE_CHECKING, Any, Collection, Iterator  # noqa: UP035
 
 from pydantic import BaseModel, field_validator
 
@@ -13,7 +13,7 @@ from codenames.generic.exceptions import CardNotFoundError
 if TYPE_CHECKING:
     from beautifultable import BeautifulTable
 
-LTR = "\u200E"
+LTR = "\u200e"
 
 WordGroup = tuple[str, ...]
 
@@ -24,10 +24,10 @@ class Board[C: CardColor](BaseModel, abc.ABC):
 
     @field_validator("cards")
     @classmethod
-    def convert_cards(cls, v: Any) -> list[Card[C]]:
+    def convert_cards(cls, v: Any) -> list[Card[C]]:  # noqa: ANN401
         return list(v)
 
-    def __getitem__(self, item: int | str) -> Card:
+    def __getitem__(self, item: int | str) -> Card:  # type: ignore[type-arg]
         if isinstance(item, str):
             item = self.find_card_index(item)
         if not isinstance(item, int):
@@ -38,7 +38,7 @@ class Board[C: CardColor](BaseModel, abc.ABC):
             raise IndexError(msg)
         return self.cards[item]
 
-    def __iter__(self) -> Iterator[Card[C]]:  # type: ignore
+    def __iter__(self) -> Iterator[Card[C]]:  # type: ignore  # noqa: PGH003
         return iter(self.cards)
 
     def __len__(self) -> int:
@@ -117,7 +117,7 @@ class Board[C: CardColor](BaseModel, abc.ABC):
         except ValueError as e:
             raise CardNotFoundError(word) from e
 
-    def reset_state(self):
+    def reset_state(self):  # type: ignore[no-untyped-def]  # noqa: ANN201
         for card in self.cards:
             card.revealed = False
 

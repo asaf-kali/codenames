@@ -11,7 +11,7 @@ from codenames.generic.player import PlayerRole
 from tests.duet.utils.moves import get_side_moves
 
 
-def test_side_state_json_serialization_and_load(board_10: DuetBoard):
+def test_side_state_json_serialization_and_load(board_10: DuetBoard):  # type: ignore[no-untyped-def]  # noqa: ANN201
     side_state = DuetSideState.from_board(board=board_10)
     side_state.process_clue(clue=Clue(word="A", card_amount=2))
     side_state.process_guess(guess=Guess(card_index=0))
@@ -24,14 +24,14 @@ def test_side_state_json_serialization_and_load(board_10: DuetBoard):
     assert side_state_dict == side_state.model_dump()
 
 
-def test_side_state_win_flow(board_10: DuetBoard):
+def test_side_state_win_flow(board_10: DuetBoard):  # type: ignore[no-untyped-def]  # noqa: ANN201
     side_state = DuetSideState.from_board(board=board_10)
     assert side_state.current_player_role == PlayerRole.SPYMASTER
     assert get_side_moves(side_state) == []
 
     # Round 1
     side_state.process_clue(clue=Clue(word="Clue 1", card_amount=2))
-    assert side_state.current_player_role == PlayerRole.OPERATIVE
+    assert side_state.current_player_role == PlayerRole.OPERATIVE  # type: ignore[comparison-overlap]
     assert side_state.score.main.revealed == 0
     assert len(get_side_moves(side_state)) == 1
 
@@ -82,13 +82,13 @@ def test_side_state_win_flow(board_10: DuetBoard):
     assert side_state.game_result == TARGET_REACHED
 
 
-def test_side_state_assassin_flow(board_10: DuetBoard):
+def test_side_state_assassin_flow(board_10: DuetBoard):  # type: ignore[no-untyped-def]  # noqa: ANN201
     side_state = DuetSideState.from_board(board=board_10)
     assert side_state.current_player_role == PlayerRole.SPYMASTER
 
     # Round 1
     side_state.process_clue(clue=Clue(word="Clue 1", card_amount=3))
-    assert side_state.current_player_role == PlayerRole.OPERATIVE
+    assert side_state.current_player_role == PlayerRole.OPERATIVE  # type: ignore[comparison-overlap]
     assert side_state.score.main.revealed == 0
     assert len(get_side_moves(side_state)) == 1
 
@@ -131,7 +131,7 @@ def test_side_state_assassin_flow(board_10: DuetBoard):
         side_state.process_guess(guess=Guess(card_index=3))
 
 
-def test_side_state_spymaster_quit(board_10: DuetBoard):
+def test_side_state_spymaster_quit(board_10: DuetBoard):  # type: ignore[no-untyped-def]  # noqa: ANN201
     side_state = DuetSideState.from_board(board=board_10)
     assert side_state.current_player_role == PlayerRole.SPYMASTER
 
@@ -147,7 +147,7 @@ def test_side_state_spymaster_quit(board_10: DuetBoard):
     assert side_state.game_result == GAME_QUIT
 
 
-def test_side_state_operator_quit(board_10: DuetBoard):
+def test_side_state_operator_quit(board_10: DuetBoard):  # type: ignore[no-untyped-def]  # noqa: ANN201
     side_state = DuetSideState.from_board(board=board_10)
     assert side_state.current_player_role == PlayerRole.SPYMASTER
 

@@ -2,63 +2,71 @@ name: Pipeline
 
 on:
   push:
+  workflow_dispatch:
+    inputs:
+      web:
+        description: "Run web tests"
+        type: boolean
+        default: false
+      test-release:
+        description: "Release a dev version to TestPyPI (non-main branches)"
+        type: boolean
+        default: false
 
 jobs:
 
   # Lint
+
+  check-lock:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+      - name: Check lock
+        run: |
+          uv lock --check
 
   check-ruff:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
-      - uses: ./.github/actions/lint-install
+      - uses: ./.github/actions/install
       - name: Run ruff
         run: |
-          make check-ruff
-
-  check-black:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
-      - uses: ./.github/actions/lint-install
-      - name: Run black
-        run: |
-          make check-black
-
-  check-isort:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
-      - uses: ./.github/actions/lint-install
-      - name: Run isort
-        run: |
-          make check-isort
+          just check-ruff
 
   check-mypy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
-      - uses: ./.github/actions/lint-install
+      - uses: ./.github/actions/install
       - name: Run mypy
         run: |
-          make check-mypy
+          just check-mypy
+
+  check-ty:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+      - uses: ./.github/actions/install
+      - name: Run ty
+        run: |
+          just check-ty
 
   check-pylint:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
-      - uses: ./.github/actions/lint-install
-      - name: Install dependencies
-        run: |
-          make install-dev SYNC=""
+      - uses: ./.github/actions/install
       - name: Run pylint
         run: |
-          make check-pylint
+          just check-pylint
 
   # Test
 
@@ -67,23 +75,14 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
-      - name: Set up python 3.12
-        uses: actions/setup-python@v5
-        with:
-          cache: "pip"
-          python-version: "3.12"
-      - name: Install dependencies
-        run: |
-          make install-ci
-          make install-test
+      - uses: ./.github/actions/install
       - name: Run tests
         run: |
-          if [[ $GITHUB_REF != "refs/heads/main" ]]; then
-            COVERAGE_EXTRA="-m 'not web'"
+          if [[ $GITHUB_REF == "refs/heads/main" || "${{ inputs.web }}" == "true" ]]; then
+            just cover-xml
           else
-            COVERAGE_EXTRA=""
+            just cover-xml -m "'not web'"
           fi
-          make cover-xml COVERAGE_EXTRA="$COVERAGE_EXTRA"
       - name: Test report
         uses: dorny/test-reporter@v1
         if: ${{ ! cancelled() }}
@@ -105,8 +104,9 @@ jobs:
   # Release
 
   release:
+    if: ${{ github.ref == 'refs/heads/main' || inputs.test-release }}
     runs-on: ubuntu-latest
-    needs: [ check-ruff, check-black, check-isort, check-mypy, check-pylint, test ]
+    needs: [ check-lock, check-ruff, check-mypy, check-ty, check-pylint, test ]
     concurrency: release
     permissions:
       id-token: write
@@ -116,15 +116,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Set up python 3.12
-        uses: actions/setup-python@v5
-        with:
-          cache: "pip"
-          python-version: "3.12"
-      - name: Install dependencies
-        run: |
-          make install-ci
-          poetry install --only dev
+      - uses: ./.github/actions/install
       - name: Set env vars
         shell: bash
         run: |
@@ -135,9 +127,9 @@ jobs:
         run: |
           if [[ $GITHUB_REF == "refs/heads/main" ]]
           then
-            make semrel
+            just semrel
           else
-            make semrel-dev
+            just semrel-dev
           fi
       - name: Publish to TestPyPI
         if: ${{ github.ref != 'refs/heads/main' && steps.release-status.outputs.released == 'true' }}

@@ -14,20 +14,20 @@ class Move:
 
 @dataclass
 class ClueMove(Move):
-    given_clue: GivenClue
+    given_clue: GivenClue  # type: ignore[type-arg]
 
     @property
     def team_color(self) -> Team:
-        return self.given_clue.team
+        return self.given_clue.team  # type: ignore[no-any-return]
 
 
 @dataclass
 class GuessMove(Move):
-    given_guess: GivenGuess
+    given_guess: GivenGuess  # type: ignore[type-arg]
 
     @property
     def team_color(self) -> Team:
-        return self.given_guess.team
+        return self.given_guess.team  # type: ignore[no-any-return]
 
 
 @dataclass
@@ -39,7 +39,7 @@ class PassMove(Move):
         return self.team
 
 
-def get_moves(given_clues: list[GivenClue], given_guesses: list[GivenGuess], current_turn: PlayerRole) -> list[Move]:
+def get_moves(given_clues: list[GivenClue], given_guesses: list[GivenGuess], current_turn: PlayerRole) -> list[Move]:  # type: ignore[type-arg]
     guesses_by_clues = get_guesses_by_clues(given_clues=given_clues, given_guesses=given_guesses)
     moves: list[Move] = []
     for clue, guesses in guesses_by_clues.items():
@@ -66,10 +66,10 @@ def get_moves(given_clues: list[GivenClue], given_guesses: list[GivenGuess], cur
 
 
 def get_guesses_by_clues(
-    given_clues: list[GivenClue],
-    given_guesses: list[GivenGuess],
-) -> dict[GivenClue, list[GivenGuess]]:
-    guesses_by_clues: dict[GivenClue, list[GivenGuess]] = {}
+    given_clues: list[GivenClue],  # type: ignore[type-arg]
+    given_guesses: list[GivenGuess],  # type: ignore[type-arg]
+) -> dict[GivenClue, list[GivenGuess]]:  # type: ignore[type-arg]
+    guesses_by_clues: dict[GivenClue, list[GivenGuess]] = {}  # type: ignore[type-arg]
     for clue in given_clues:
         guesses_by_clues[clue] = []
     for guess in given_guesses:

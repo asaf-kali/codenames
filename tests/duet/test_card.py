@@ -4,7 +4,7 @@ from codenames.duet.card import DuetColor
 from codenames.duet.types import DuetCard
 
 
-def test_card_serialization():
+def test_card_serialization():  # type: ignore[no-untyped-def]  # noqa: ANN201
     card = DuetCard(word="Card 1", color=DuetColor.GREEN, revealed=True)
     as_json = card.model_dump_json()
     as_dict = json.loads(as_json)

@@ -1,4 +1,4 @@
-from typing import Iterable
+from typing import Iterable  # noqa: UP035
 
 from codenames.duet.card import DuetColor
 from codenames.duet.player import DuetPlayer
@@ -17,12 +17,12 @@ class DuetDictatedOperative(DictatedOperative[DuetColor, DuetTeam, DuetOperative
 
 
 class DictatedDuetPlayer(DuetPlayer):
-    def __init__(
+    def __init__(  # noqa: ANN204
         self,
         clues: Iterable[Clue],
         guesses: Iterable[Guess],
         side: DuetSide,
-        auto_quit: bool = False,
+        auto_quit: bool = False,  # noqa: FBT001, FBT002
     ):
         super().__init__(name=f"Duet player {side}", team=DuetTeam.MAIN)
         self._spymaster = DuetDictatedSpymaster(

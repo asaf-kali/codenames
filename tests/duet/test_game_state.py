@@ -11,7 +11,7 @@ from codenames.generic.player import PlayerRole
 from tests.duet.utils.moves import get_duet_moves, get_side_moves
 
 
-def test_game_state_json_serialization_and_load(board_10: DuetBoard):
+def test_game_state_json_serialization_and_load(board_10: DuetBoard):  # type: ignore[no-untyped-def]  # noqa: ANN201
     game_state = DuetGameState.from_board(board=board_10)
     game_state.process_clue(clue=Clue(word="A", card_amount=2))
     game_state.process_guess(guess=Guess(card_index=0))
@@ -24,7 +24,7 @@ def test_game_state_json_serialization_and_load(board_10: DuetBoard):
     assert game_state_dict == game_state.model_dump()
 
 
-def test_game_state_flow(board_10: DuetBoard, board_10_dual: DuetBoard):
+def test_game_state_flow(board_10: DuetBoard, board_10_dual: DuetBoard):  # type: ignore[no-untyped-def]  # noqa: ANN201, PLR0915
     game_state = DuetGameState.from_boards(board_a=board_10, board_b=board_10_dual)
     assert game_state.current_playing_side == DuetSide.SIDE_A
     assert game_state.current_side_state.current_player_role == PlayerRole.SPYMASTER
@@ -35,7 +35,7 @@ def test_game_state_flow(board_10: DuetBoard, board_10_dual: DuetBoard):
     # Round 1 - Side A
     game_state.process_clue(clue=Clue(word="Clue 1", card_amount=2))
     assert game_state.current_playing_side == DuetSide.SIDE_A
-    assert game_state.current_side_state.current_player_role == PlayerRole.OPERATIVE
+    assert game_state.current_side_state.current_player_role == PlayerRole.OPERATIVE  # type: ignore[comparison-overlap]
     assert game_state.current_dual_state.dual_given_words == ["clue 1"]
     assert game_state.timer_tokens == 9
     assert len(get_duet_moves(game_state)) == 1

@@ -9,7 +9,7 @@ from codenames.generic.player import PlayerRole
 log = logging.getLogger(__name__)
 
 
-class MiniGameState(DuetSideState):
+class MiniGameState(DuetSideState):  # type: ignore[override]
     timer_tokens: int = 5
     allowed_mistakes: int = 4
 
@@ -26,7 +26,7 @@ class MiniGameState(DuetSideState):
         self._update_tokens(is_mistake=given_guess is not None)
         return given_guess
 
-    def _update_tokens(self, is_mistake: bool) -> None:
+    def _update_tokens(self, is_mistake: bool) -> None:  # noqa: FBT001
         if self.timer_tokens >= 0:
             self.timer_tokens -= 1
         if self.timer_tokens == 0:

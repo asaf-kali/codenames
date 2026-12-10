@@ -9,7 +9,7 @@ from tests.classic.utils.runner import run_game
 from tests.utils.players.dictated import DictatedTurn
 
 
-def test_blue_reveals_all_and_wins(board_10: ClassicBoard):
+def test_blue_reveals_all_and_wins(board_10: ClassicBoard):  # type: ignore[no-untyped-def]  # noqa: ANN201
     all_turns = [
         DictatedTurn(clue=Clue(word="A", card_amount=2), guesses=[0, 1, PASS_GUESS]),
         DictatedTurn(clue=Clue(word="B", card_amount=2), guesses=[4, 5, PASS_GUESS]),
@@ -19,7 +19,7 @@ def test_blue_reveals_all_and_wins(board_10: ClassicBoard):
     assert runner.winner == Winner(team=ClassicTeam.BLUE, reason=WinningReason.TARGET_SCORE_REACHED)
 
 
-def test_red_reveals_all_and_wins(board_10: ClassicBoard):
+def test_red_reveals_all_and_wins(board_10: ClassicBoard):  # type: ignore[no-untyped-def]  # noqa: ANN201
     all_turns = [
         DictatedTurn(clue=Clue(word="A", card_amount=2), guesses=[0, 1, PASS_GUESS]),
         DictatedTurn(clue=Clue(word="B", card_amount=2), guesses=[4, 5, PASS_GUESS]),
@@ -30,7 +30,7 @@ def test_red_reveals_all_and_wins(board_10: ClassicBoard):
     assert runner.winner == Winner(team=ClassicTeam.RED, reason=WinningReason.TARGET_SCORE_REACHED)
 
 
-def test_blue_picks_assassin_and_red_wins(board_10: ClassicBoard):
+def test_blue_picks_assassin_and_red_wins(board_10: ClassicBoard):  # type: ignore[no-untyped-def]  # noqa: ANN201
     all_turns = [
         DictatedTurn(clue=Clue(word="A", card_amount=2), guesses=[0, 9]),
     ]
@@ -38,7 +38,7 @@ def test_blue_picks_assassin_and_red_wins(board_10: ClassicBoard):
     assert runner.winner == Winner(team=ClassicTeam.RED, reason=WinningReason.OPPONENT_HIT_ASSASSIN)
 
 
-def test_blue_picks_red_and_red_wins(board_10: ClassicBoard):
+def test_blue_picks_red_and_red_wins(board_10: ClassicBoard):  # type: ignore[no-untyped-def]  # noqa: ANN201
     all_turns = [
         DictatedTurn(clue=Clue(word="A", card_amount=2), guesses=[0, 7]),  # Hits neutral
         DictatedTurn(clue=Clue(word="B", card_amount=2), guesses=[4, 5, 1]),  # Hits blue
@@ -64,7 +64,7 @@ def test_blue_picks_red_and_red_wins(board_10: ClassicBoard):
     ]
 
 
-def test_clue_subscribers_are_notified(board_10: ClassicBoard):
+def test_clue_subscribers_are_notified(board_10: ClassicBoard):  # type: ignore[no-untyped-def]  # noqa: ANN201
     clue_given_subscriber = MagicMock()
     all_turns = [
         DictatedTurn(clue=Clue(word="A", card_amount=2), guesses=[0, 1, PASS_GUESS]),
@@ -95,7 +95,7 @@ def test_clue_subscribers_are_notified(board_10: ClassicBoard):
     ]
 
 
-def test_guess_subscribers_are_notified(board_10: ClassicBoard):
+def test_guess_subscribers_are_notified(board_10: ClassicBoard):  # type: ignore[no-untyped-def]  # noqa: ANN201
     guess_given_subscriber = MagicMock()
     all_turns = [
         DictatedTurn(clue=Clue(word="A", card_amount=2), guesses=[0, 1, PASS_GUESS]),
@@ -142,7 +142,7 @@ def test_guess_subscribers_are_notified(board_10: ClassicBoard):
     ]
 
 
-def test_turns_switch_when_operatives_use_extra_guess(board_10: ClassicBoard):
+def test_turns_switch_when_operatives_use_extra_guess(board_10: ClassicBoard):  # type: ignore[no-untyped-def]  # noqa: ANN201
     all_turns = [
         DictatedTurn(clue=Clue(word="A", card_amount=2), guesses=[0, 1, 2]),
         DictatedTurn(clue=Clue(word="B", card_amount=1), guesses=[4, 5]),
@@ -167,7 +167,7 @@ def test_turns_switch_when_operatives_use_extra_guess(board_10: ClassicBoard):
     ]
 
 
-def test_spymaster_quit_ends_game(board_10: ClassicBoard):
+def test_spymaster_quit_ends_game(board_10: ClassicBoard):  # type: ignore[no-untyped-def]  # noqa: ANN201
     all_turns = [
         DictatedTurn(clue=Clue(word="A", card_amount=2), guesses=[0, 1, PASS_GUESS]),
         DictatedTurn(clue=Clue(word="B", card_amount=QUIT_GAME), guesses=[]),
@@ -184,7 +184,7 @@ def test_spymaster_quit_ends_game(board_10: ClassicBoard):
     ]
 
 
-def test_operative_quit_ends_game(board_10: ClassicBoard):
+def test_operative_quit_ends_game(board_10: ClassicBoard):  # type: ignore[no-untyped-def]  # noqa: ANN201
     all_turns = [
         DictatedTurn(clue=Clue(word="A", card_amount=2), guesses=[0, 1, QUIT_GAME]),
     ]

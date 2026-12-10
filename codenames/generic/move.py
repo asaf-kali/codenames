@@ -4,7 +4,7 @@ import abc
 
 from pydantic import BaseModel
 
-from codenames.generic.board import WordGroup
+from codenames.generic.board import WordGroup  # noqa: TC001
 from codenames.generic.card import Card, CardColor, canonical_format
 from codenames.generic.team import Team
 from codenames.utils.formatting import wrap

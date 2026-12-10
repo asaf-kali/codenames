@@ -1,0 +1,16 @@
+name: Install project
+description: "A reusable action to set up uv, just and project dependencies"
+runs:
+  using: "composite"
+  steps:
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v6
+      with:
+        enable-cache: true
+        python-version: "3.13"
+    - name: Set up just
+      uses: extractions/setup-just@v3
+    - name: Install dependencies
+      shell: bash
+      run: |
+        uv sync --all-groups --all-extras --locked

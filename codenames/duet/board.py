@@ -13,7 +13,6 @@ log = logging.getLogger(__name__)
 
 
 class DuetBoard(Board[DuetColor]):
-
     @classmethod
     def cast(cls, board: Board[DuetColor]) -> Self:
         return cls(language=board.language, cards=board.cards)
@@ -86,9 +85,9 @@ class DuetBoard(Board[DuetColor]):
         unique_green_indices = set(random.sample(non_green_indices, remaining_green_count))
         dst_non_green_indices = set(cards_range) - set(unique_green_indices) - set(common_green_indices)
         #  3. Fill up the rest of the places with the non-green colors.
-        assert len(dst_non_green_indices) == len(non_green_colors)
+        assert len(dst_non_green_indices) == len(non_green_colors)  # noqa: S101
         random.shuffle(non_green_colors)
-        for i, color in zip(dst_non_green_indices, non_green_colors):
-            dual_colors[i] = color  # type: ignore
-        dual_cards = [DuetCard(word=card.word, color=color) for card, color in zip(board.cards, dual_colors)]
+        for i, color in zip(dst_non_green_indices, non_green_colors):  # noqa: B905
+            dual_colors[i] = color  # type: ignore  # noqa: PGH003
+        dual_cards = [DuetCard(word=card.word, color=color) for card, color in zip(board.cards, dual_colors)]  # noqa: B905
         return cls(language=board.language, cards=dual_cards)

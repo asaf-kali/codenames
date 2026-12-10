@@ -5,9 +5,9 @@ from typing import Self
 
 from pydantic import BaseModel
 
-from codenames.generic.board import Board, WordGroup
+from codenames.generic.board import Board, WordGroup  # noqa: TC001
 from codenames.generic.card import CardColor
-from codenames.generic.move import Clue, GivenClue, GivenGuess
+from codenames.generic.move import Clue, GivenClue, GivenGuess  # noqa: TC001
 from codenames.generic.team import Team
 
 log = logging.getLogger(__name__)

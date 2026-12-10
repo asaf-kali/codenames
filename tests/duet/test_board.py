@@ -8,7 +8,7 @@ from codenames.utils.vocabulary.languages import get_vocabulary
 
 
 @pytest.mark.parametrize("seed", list(range(10)))
-def test_dual_board_construction(seed: int):
+def test_dual_board_construction(seed: int):  # type: ignore[no-untyped-def]  # noqa: ANN201
     random.seed(seed)
     english_vocabulary = get_vocabulary(language="english")
     board_a = DuetBoard.from_vocabulary(vocabulary=english_vocabulary)
@@ -42,4 +42,4 @@ def _color_count(board: DuetBoard) -> dict[str, int]:
 
 
 def _color_order(board: DuetBoard) -> list[DuetColor]:
-    return [card.color for card in board]  # type: ignore
+    return [card.color for card in board]  # type: ignore  # noqa: PGH003

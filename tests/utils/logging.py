@@ -3,7 +3,7 @@ import sys
 from logging.config import dictConfig
 
 
-def configure_logging():
+def configure_logging():  # type: ignore[no-untyped-def]  # noqa: ANN201
     config = {
         "version": 1,
         "level": logging.WARNING,
