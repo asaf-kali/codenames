@@ -8,7 +8,7 @@ from codenames.utils.vocabulary.languages import get_vocabulary
 
 
 @pytest.mark.parametrize("seed", list(range(10)))
-def test_dual_board_construction(seed: int):  # noqa: ANN201, D103
+def test_dual_board_construction(seed: int):  # type: ignore[no-untyped-def]  # noqa: ANN201, D103
     random.seed(seed)
     english_vocabulary = get_vocabulary(language="english")
     board_a = DuetBoard.from_vocabulary(vocabulary=english_vocabulary)

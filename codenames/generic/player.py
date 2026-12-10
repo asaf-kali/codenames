@@ -28,7 +28,7 @@ class Player[C: CardColor, T: Team]:  # noqa: D101
         self.name = name
         self.team = team
 
-    def __str__(self):  # noqa: ANN204, D105
+    def __str__(self):  # type: ignore[no-untyped-def]  # noqa: ANN204, D105
         return f"{self.name} | {self.team.title()} {self.clazz}"
 
     @property
@@ -42,23 +42,23 @@ class Player[C: CardColor, T: Team]:  # noqa: D101
     def is_human(self) -> bool:  # noqa: D102
         return False
 
-    def on_game_start(self, board: Board[C]):  # noqa: ANN201, D102
+    def on_game_start(self, board: Board[C]):  # type: ignore[no-untyped-def]  # noqa: ANN201, D102
         pass
 
-    def on_clue_given(self, given_clue: GivenClue[T]):  # noqa: ANN201, D102
+    def on_clue_given(self, given_clue: GivenClue[T]):  # type: ignore[no-untyped-def]  # noqa: ANN201, D102
         pass
 
-    def on_guess_given(self, given_guess: GivenGuess[C, T]):  # noqa: ANN201, D102
+    def on_guess_given(self, given_guess: GivenGuess[C, T]):  # type: ignore[no-untyped-def]  # noqa: ANN201, D102
         pass
 
 
-class Spymaster[C: CardColor, T: Team, S: SpymasterState](Player[C, T], abc.ABC):  # noqa: D101
+class Spymaster[C: CardColor, T: Team, S: SpymasterState](Player[C, T], abc.ABC):  # type: ignore[type-arg]  # noqa: D101
     @abc.abstractmethod
     def give_clue(self, game_state: S) -> Clue:  # noqa: D102
         raise NotImplementedError
 
 
-class Operative[C: CardColor, T: Team, S: OperativeState](Player[C, T], abc.ABC):  # noqa: D101
+class Operative[C: CardColor, T: Team, S: OperativeState](Player[C, T], abc.ABC):  # type: ignore[type-arg]  # noqa: D101
     @abc.abstractmethod
     def guess(self, game_state: S) -> Guess:  # noqa: D102
         raise NotImplementedError

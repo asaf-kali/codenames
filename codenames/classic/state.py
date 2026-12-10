@@ -112,7 +112,7 @@ class ClassicGameState(ClassicSpymasterState):  # noqa: D101
         )
 
     @property
-    def last_given_clue(self) -> GivenClue:  # noqa: D102
+    def last_given_clue(self) -> GivenClue:  # type: ignore[type-arg]  # noqa: D102
         return self.given_clues[-1]
 
     @property
@@ -127,7 +127,7 @@ class ClassicGameState(ClassicSpymasterState):  # noqa: D101
         self.clues.append(clue)
         if clue.card_amount == QUIT_GAME:
             log.info("Spymaster quit the game")
-            self._team_quit()
+            self._team_quit()  # type: ignore[no-untyped-call]
             return None
         formatted_clue_word = canonical_format(clue.word)
         if formatted_clue_word in self.illegal_clue_words:
@@ -150,7 +150,7 @@ class ClassicGameState(ClassicSpymasterState):  # noqa: D101
             return None
         if guess.card_index == QUIT_GAME:
             log.info("Operative quit the game")
-            self._team_quit()
+            self._team_quit()  # type: ignore[no-untyped-call]
             return None
         guessed_card = self._reveal_guessed_card(guess)
         given_guess = ClassicGivenGuess(guessed_card=guessed_card, for_clue=self.last_given_clue)
@@ -182,18 +182,18 @@ class ClassicGameState(ClassicSpymasterState):  # noqa: D101
         guessed_card.revealed = True
         return guessed_card
 
-    def _end_turn(self, switch_role: bool = True):  # noqa: ANN202, FBT001, FBT002
+    def _end_turn(self, switch_role: bool = True):  # type: ignore[no-untyped-def]  # noqa: ANN202, FBT001, FBT002
         self.left_guesses = 0
         self.current_team = self.current_team.opponent
         if switch_role:
             self.current_player_role = self.current_player_role.other
 
-    def _team_quit(self):  # noqa: ANN202
+    def _team_quit(self):  # type: ignore[no-untyped-def]  # noqa: ANN202
         winner_color = self.current_team.opponent
         self.winner = Winner(team=winner_color, reason=WinningReason.OPPONENT_QUIT)
         self._end_turn()
 
-    def _update_score(self, given_guess: ClassicGivenGuess):  # noqa: ANN202
+    def _update_score(self, given_guess: ClassicGivenGuess):  # type: ignore[no-untyped-def]  # noqa: ANN202
         card_color = given_guess.guessed_card.color
         if card_color == ClassicColor.NEUTRAL:
             return

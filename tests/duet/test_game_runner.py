@@ -32,7 +32,7 @@ def board_10_state(board_10: DuetBoard, board_10_dual: DuetBoard) -> Generator[D
         yield game_state
 
 
-def test_game_runner_spymaster_state(board_10_state: DuetGameState):  # noqa: ANN201, D103
+def test_game_runner_spymaster_state(board_10_state: DuetGameState):  # type: ignore[no-untyped-def]  # noqa: ANN201, D103
     board_a, board_b = board_10_state.side_a.board, board_10_state.side_b.board  # noqa: F841
     all_turns = [
         DictatedTurn(clue=Clue(word="A", card_amount=2), guesses=[0, 1, PASS_GUESS]),
@@ -82,7 +82,7 @@ def test_game_runner_spymaster_state(board_10_state: DuetGameState):  # noqa: AN
     assert dual_state_2.given_clue_words == ("a",)  # noqa: S101
 
 
-def test_tokens_run_out_game(board_10_state: DuetGameState):  # noqa: ANN201, D103
+def test_tokens_run_out_game(board_10_state: DuetGameState):  # type: ignore[no-untyped-def]  # noqa: ANN201, D103
     board_10_state.timer_tokens = 3
     turns_by_side = {
         DuetSide.SIDE_A: [
@@ -105,7 +105,7 @@ def test_tokens_run_out_game(board_10_state: DuetGameState):  # noqa: ANN201, D1
     assert runner.state.game_result == TIMER_TOKENS_DEPLETED  # noqa: S101
 
 
-def test_mistakes_run_out_game(board_10_state: DuetGameState):  # noqa: ANN201, D103
+def test_mistakes_run_out_game(board_10_state: DuetGameState):  # type: ignore[no-untyped-def]  # noqa: ANN201, D103
     board_10_state.allowed_mistakes = 4
     turns_by_side = {
         DuetSide.SIDE_A: [
@@ -124,7 +124,7 @@ def test_mistakes_run_out_game(board_10_state: DuetGameState):  # noqa: ANN201, 
     assert runner.state.game_result == MISTAKE_LIMIT_REACHED  # noqa: S101
 
 
-def test_sudden_death(board_10_state: DuetGameState):  # noqa: ANN201, D103
+def test_sudden_death(board_10_state: DuetGameState):  # type: ignore[no-untyped-def]  # noqa: ANN201, D103
     board_10_state.timer_tokens = 3
     turns_by_side = {
         DuetSide.SIDE_A: [

@@ -55,7 +55,7 @@ class GameConfigs:  # noqa: D101
 class CodenamesGamePlayerAdapter:  # noqa: D101
     def __init__(  # noqa: ANN204, D107
         self,
-        player: Player,
+        player: Player,  # type: ignore[type-arg]
         implicitly_wait: int = 1,
         headless: bool = True,  # noqa: FBT001, FBT002
         chromedriver_path: str | None = None,
@@ -96,7 +96,7 @@ class CodenamesGamePlayerAdapter:  # noqa: D101
         create_room_button = self.poll_element(self.get_create_room_button)
         multi_click(create_room_button)
         sleep(1)
-        self.login()
+        self.login()  # type: ignore[no-untyped-call]
         log.info(f"{self.log_prefix} New game created")  # noqa: G004
         return self
 
@@ -132,7 +132,7 @@ class CodenamesGamePlayerAdapter:  # noqa: D101
             self.screenshot("language selection failed")
             return False
 
-    def configure_language(self, language: CodenamesGameLanguage):  # noqa: ANN201, D102
+    def configure_language(self, language: CodenamesGameLanguage):  # type: ignore[no-untyped-def]  # noqa: ANN201, D102
         # if language == DEFAULT_LANGUAGE:
         #     log.debug("Skipping language configuration")
         #     return
@@ -146,7 +146,7 @@ class CodenamesGamePlayerAdapter:  # noqa: D101
             self.click_language_selector()
             self.try_pick_language(language_code)
 
-    def login(self):  # noqa: ANN201, D102
+    def login(self):  # type: ignore[no-untyped-def]  # noqa: ANN201, D102
         log.info(f"{self.log_prefix} logging in...")  # noqa: G004
         # Enter nickname
         nickname_input = self.poll_element(self.get_nickname_input)
@@ -176,7 +176,7 @@ class CodenamesGamePlayerAdapter:  # noqa: D101
         players_button.click()
         return self.game_url  # type: ignore  # noqa: PGH003
 
-    def start_game(self):  # noqa: ANN201, D102
+    def start_game(self):  # type: ignore[no-untyped-def]  # noqa: ANN201, D102
         possible_start_game_buttons = [self.get_start_game_button, self.get_play_with_button]
         start_game_button = self.poll_elements(possible_start_game_buttons)
         multi_click(start_game_button)
@@ -229,7 +229,7 @@ class CodenamesGamePlayerAdapter:  # noqa: D101
         sleep(1.5)
         return self
 
-    def close(self):  # noqa: ANN201, D102
+    def close(self):  # type: ignore[no-untyped-def]  # noqa: ANN201, D102
         try:  # noqa: SIM105
             self.driver.close()
         except:  # pylint: disable=bare-except  # noqa: E722, PGH004, S110
@@ -262,7 +262,7 @@ class CodenamesGamePlayerAdapter:  # noqa: D101
         return self.driver.find_element(by=By.CLASS_NAME, value=language_code)
 
     def get_team_window(self) -> WebElement:  # noqa: D102
-        team_window_id = f"teamBoard-{self.player.team.value.lower()}"  # type: ignore  # noqa: PGH003
+        team_window_id = f"teamBoard-{self.player.team.value.lower()}"  # noqa: PGH003
         return self.driver.find_element(by=By.ID, value=team_window_id)
 
     def get_join_button(self) -> WebElement:  # noqa: D102
@@ -374,7 +374,7 @@ class CodenamesGamePlayerAdapter:  # noqa: D101
         except PollingTimeout:
             return False
 
-    def poll_guess_given(self, game_state: OperativeState) -> Guess:  # noqa: D102
+    def poll_guess_given(self, game_state: OperativeState) -> Guess:  # type: ignore[type-arg]  # noqa: D102
         log.debug("Polling for guess given...")
         revealed_card_indexes = set(game_state.board.revealed_card_indexes)
         should_return = False

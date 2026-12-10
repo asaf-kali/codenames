@@ -18,7 +18,7 @@ from codenames.online.codenames_game.agent import Agent, OperativeAgent, Spymast
 log = logging.getLogger(__name__)
 
 
-def player_or_agent[T: Player](player: T | None, role: PlayerRole, team: ClassicTeam) -> T:  # noqa: D103
+def player_or_agent[T: Player](player: T | None, role: PlayerRole, team: ClassicTeam) -> T:  # type: ignore[type-arg]  # noqa: D103
     if player is not None:
         return player
     player_class = SpymasterAgent if role == PlayerRole.SPYMASTER else OperativeAgent
@@ -26,13 +26,13 @@ def player_or_agent[T: Player](player: T | None, role: PlayerRole, team: Classic
     return player_class(name=name, team=team)  # type: ignore  # noqa: PGH003
 
 
-class CodenamesGameRunner(ContextManager):  # noqa: D101
+class CodenamesGameRunner(ContextManager):  # type: ignore[type-arg]  # noqa: D101
     def __init__(  # noqa: ANN204, D107, PLR0913
         self,
-        blue_spymaster: Spymaster | None = None,
-        red_spymaster: Spymaster | None = None,
-        blue_operative: Operative | None = None,
-        red_operative: Operative | None = None,
+        blue_spymaster: Spymaster | None = None,  # type: ignore[type-arg]
+        red_spymaster: Spymaster | None = None,  # type: ignore[type-arg]
+        blue_operative: Operative | None = None,  # type: ignore[type-arg]
+        red_operative: Operative | None = None,  # type: ignore[type-arg]
         show_host: bool = True,  # noqa: FBT001, FBT002
         game_configs: GameConfigs | None = None,
     ):
@@ -60,15 +60,15 @@ class CodenamesGameRunner(ContextManager):  # noqa: D101
 
     @property
     def adapters(self) -> Iterable[CodenamesGamePlayerAdapter]:  # noqa: D102
-        yield self.host  # type: ignore  # noqa: PGH003
+        yield self.host  # noqa: PGH003
         yield from self.guests
 
     @property
     def agents(self) -> tuple[Agent, ...]:  # noqa: D102
         return tuple(player for player in self.players if isinstance(player, Agent))
 
-    def __exit__(self, __exc_type, __exc_value, __traceback):  # noqa: ANN001, ANN204, D105, PYI063
-        self.close()
+    def __exit__(self, __exc_type, __exc_value, __traceback):  # type: ignore[no-untyped-def]  # noqa: ANN001, ANN204, D105, PYI063
+        self.close()  # type: ignore[no-untyped-call]
 
     def auto_start(self) -> ClassicGameRunner:  # noqa: D102
         number_of_guests = 3
@@ -88,7 +88,7 @@ class CodenamesGameRunner(ContextManager):  # noqa: D101
         log.info(f"All {number_of_guests} joined, starting.")  # noqa: G004
         return self.run_game()
 
-    def all_players_screenshots(self, tag: str):  # noqa: ANN201, D102
+    def all_players_screenshots(self, tag: str):  # type: ignore[no-untyped-def]  # noqa: ANN201, D102
         for adapter in self.adapters:
             try:
                 adapter.screenshot(tag=tag)
@@ -111,7 +111,7 @@ class CodenamesGameRunner(ContextManager):  # noqa: D101
 
     def host_game(  # noqa: D102
         self,
-        host_player: Spymaster | None = None,
+        host_player: Spymaster | None = None,  # type: ignore[type-arg]
         game_configs: GameConfigs | None = None,
     ) -> CodenamesGameRunner:
         if self.host_connected:
@@ -129,7 +129,7 @@ class CodenamesGameRunner(ContextManager):  # noqa: D101
         log.info(f"Game URL: {self._running_game_url}")  # noqa: G004
         return self
 
-    def add_to_game(self, guest_player: Player, multithreaded: bool = False) -> CodenamesGameRunner:  # noqa: D102, FBT001, FBT002
+    def add_to_game(self, guest_player: Player, multithreaded: bool = False) -> CodenamesGameRunner:  # type: ignore[type-arg]  # noqa: D102, FBT001, FBT002
         if not self._running_game_url:
             raise IllegalOperation("Can't join game before hosting initiated. Call host_game() first.")  # noqa: EM101, TRY003
         if self.has_joined_game(guest_player):
@@ -144,23 +144,23 @@ class CodenamesGameRunner(ContextManager):  # noqa: D101
             thread.start()
             return self
         guest = CodenamesGamePlayerAdapter(player=guest_player, game_url=self._running_game_url)
-        guest.open().login().choose_role()
+        guest.open().login().choose_role()  # type: ignore[no-untyped-call]
         self.guests.append(guest)
         self._auto_start_semaphore.release()
         log.debug("Semaphore release")
         return self
 
-    def close(self):  # noqa: ANN201, D102
+    def close(self):  # type: ignore[no-untyped-def]  # noqa: ANN201, D102
         log.info("Closing online manager...")
         for guest in self.guests:
-            guest.close()
+            guest.close()  # type: ignore[no-untyped-call]
         if self.host_connected:
-            self.host.close()
+            self.host.close()  # type: ignore[no-untyped-call]
 
-    def has_joined_game(self, player: Player) -> bool:  # noqa: D102
+    def has_joined_game(self, player: Player) -> bool:  # type: ignore[type-arg]  # noqa: D102
         return any(adapter.player == player for adapter in self.adapters)
 
-    def _get_adapter_for_player(self, player: Player) -> CodenamesGamePlayerAdapter:
+    def _get_adapter_for_player(self, player: Player) -> CodenamesGamePlayerAdapter:  # type: ignore[type-arg]
         for adapter in self.adapters:
             if adapter.player == player:
                 return adapter
@@ -173,17 +173,17 @@ class CodenamesGameRunner(ContextManager):  # noqa: D101
         for agent in self.agents:
             agent.set_host_adapter(adapter=self.host)
         self.host.screenshot("game start")
-        self.host.start_game()
+        self.host.start_game()  # type: ignore[no-untyped-call]
         return self
 
-    def _handle_clue_given(self, spymaster: Spymaster, clue: Clue):  # noqa: ANN202
+    def _handle_clue_given(self, spymaster: Spymaster, clue: Clue):  # type: ignore[no-untyped-def, type-arg]  # noqa: ANN202
         if isinstance(spymaster, Agent):
             log.debug("Skipped clue given by agent.")
             return
         adapter = self._get_adapter_for_player(player=spymaster)
         adapter.transmit_clue(clue=clue)
 
-    def _handle_guess_given(self, operative: Operative, guess: Guess):  # noqa: ANN202
+    def _handle_guess_given(self, operative: Operative, guess: Guess):  # type: ignore[no-untyped-def, type-arg]  # noqa: ANN202
         if isinstance(operative, Agent):
             log.debug("Skipped guess given by agent.")
             return

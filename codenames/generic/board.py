@@ -27,7 +27,7 @@ class Board[C: CardColor](BaseModel, abc.ABC):  # noqa: D101
     def convert_cards(cls, v: Any) -> list[Card[C]]:  # noqa: ANN401, D102
         return list(v)
 
-    def __getitem__(self, item: int | str) -> Card:  # noqa: D105
+    def __getitem__(self, item: int | str) -> Card:  # type: ignore[type-arg]  # noqa: D105
         if isinstance(item, str):
             item = self.find_card_index(item)
         if not isinstance(item, int):
@@ -117,7 +117,7 @@ class Board[C: CardColor](BaseModel, abc.ABC):  # noqa: D101
         except ValueError as e:
             raise CardNotFoundError(word) from e
 
-    def reset_state(self):  # noqa: ANN201, D102
+    def reset_state(self):  # type: ignore[no-untyped-def]  # noqa: ANN201, D102
         for card in self.cards:
             card.revealed = False
 

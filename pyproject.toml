@@ -137,6 +137,7 @@ ignore_missing_imports = true
 check_untyped_defs = true
 exclude = ["build", "dist", "playground"]
 strict = true
+pretty = true
 
 [tool.pylint]
 max-line-length = 120

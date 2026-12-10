@@ -17,7 +17,7 @@ class InvalidTurn(GameRuleError):  # noqa: D101, N818
 
 
 class GameIsOver(InvalidTurn):  # noqa: D101
-    def __init__(self):  # noqa: ANN204, D107
+    def __init__(self):  # type: ignore[no-untyped-def]  # noqa: ANN204, D107
         super().__init__("Game is over!")
 
 

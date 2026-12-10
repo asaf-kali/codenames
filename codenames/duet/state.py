@@ -36,7 +36,7 @@ from codenames.utils.formatting import wrap
 log = logging.getLogger(__name__)
 
 
-class DuetPlayerState(PlayerState[DuetColor, DuetTeam]):  # noqa: D101
+class DuetPlayerState(PlayerState[DuetColor, DuetTeam]):  # type: ignore[override]  # noqa: D101
     board: DuetBoard
     score: Score
     current_player_role: PlayerRole = PlayerRole.SPYMASTER
@@ -71,15 +71,15 @@ class DuetPlayerState(PlayerState[DuetColor, DuetTeam]):  # noqa: D101
         return guesses  # noqa: RET504
 
 
-class DuetSpymasterState(DuetPlayerState, SpymasterState[DuetColor, DuetTeam]):  # noqa: D101
+class DuetSpymasterState(DuetPlayerState, SpymasterState[DuetColor, DuetTeam]):  # type: ignore[override]  # noqa: D101
     dual_state: DuetOperativeState | None = None
 
 
-class DuetOperativeState(DuetPlayerState, OperativeState[DuetColor, DuetTeam]):  # noqa: D101
+class DuetOperativeState(DuetPlayerState, OperativeState[DuetColor, DuetTeam]):  # type: ignore[override]  # noqa: D101
     dual_state: DuetSpymasterState | None = None
 
 
-class DuetSideState(DuetSpymasterState):  # noqa: D101
+class DuetSideState(DuetSpymasterState):  # type: ignore[override]  # noqa: D101
     game_result: GameResult | None = None
 
     @classmethod
@@ -88,7 +88,7 @@ class DuetSideState(DuetSpymasterState):  # noqa: D101
         return cls(board=board, score=score)
 
     @property
-    def last_given_clue(self) -> GivenClue:  # noqa: D102
+    def last_given_clue(self) -> GivenClue:  # type: ignore[type-arg]  # noqa: D102
         return self.given_clues[-1]
 
     @property
@@ -111,7 +111,7 @@ class DuetSideState(DuetSpymasterState):  # noqa: D101
         self.clues.append(clue)
         if clue.card_amount == QUIT_GAME:
             log.info("Spymaster quit the game")
-            self._quit()
+            self._quit()  # type: ignore[no-untyped-call]
             return None
         formatted_clue_word = canonical_format(clue.word)
         if formatted_clue_word in self.illegal_clue_words:
@@ -129,11 +129,11 @@ class DuetSideState(DuetSpymasterState):  # noqa: D101
             raise InvalidTurn("It's not the Operative's turn now!")  # noqa: EM101, TRY003
         if guess.card_index == PASS_GUESS:
             log.info("Operative passed the turn")
-            self._end_turn()
+            self._end_turn()  # type: ignore[no-untyped-call]
             return None
         if guess.card_index == QUIT_GAME:
             log.info("Operative quit the game")
-            self._quit()
+            self._quit()  # type: ignore[no-untyped-call]
             return None
         guessed_card = self._reveal_guessed_card(guess)
         given_guess = DuetGivenGuess(guessed_card=guessed_card, for_clue=self.last_given_clue)
@@ -143,10 +143,10 @@ class DuetSideState(DuetSpymasterState):  # noqa: D101
         if given_guess.correct:
             return given_guess
         log.info("Operative wrong, turn is over")
-        self._end_turn()
+        self._end_turn()  # type: ignore[no-untyped-call]
         return given_guess
 
-    def dual_card_revealed(self, guess: Guess):  # noqa: ANN201, D102
+    def dual_card_revealed(self, guess: Guess):  # type: ignore[no-untyped-def]  # noqa: ANN201, D102
         card = self.board[guess.card_index]
         if card.revealed:
             assert card.color != DuetColor.GREEN  # This should not happen  # noqa: S101
@@ -193,14 +193,14 @@ class DuetSideState(DuetSpymasterState):  # noqa: D101
         guessed_card.revealed = True
         return guessed_card
 
-    def _end_turn(self):  # noqa: ANN202
+    def _end_turn(self):  # type: ignore[no-untyped-def]  # noqa: ANN202
         self.current_player_role = self.current_player_role.other
 
-    def _quit(self):  # noqa: ANN202
+    def _quit(self):  # type: ignore[no-untyped-def]  # noqa: ANN202
         self.game_result = GAME_QUIT
-        self._end_turn()
+        self._end_turn()  # type: ignore[no-untyped-call]
 
-    def _update_score(self, card_color: DuetColor):  # noqa: ANN202
+    def _update_score(self, card_color: DuetColor):  # type: ignore[no-untyped-def]  # noqa: ANN202
         if card_color == DuetColor.NEUTRAL:
             return
         if card_color == DuetColor.ASSASSIN:

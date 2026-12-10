@@ -18,7 +18,7 @@ def save_screenshot(adapter: "CodenamesGamePlayerAdapter", tag: str, raise_on_er
     try:
         global SCREENSHOT_COUNT  # pylint: disable=global-statement  # noqa: PLW0603
         SCREENSHOT_COUNT += 1
-        run_dir = _run_dir()
+        run_dir = _run_dir()  # type: ignore[no-untyped-call]
         file_name = sanitize_for_path(f"{SCREENSHOT_COUNT:03d} {adapter.player} - {tag}.png")
         path = os.path.join(run_dir, file_name)  # noqa: PTH118
         path_abs = os.path.abspath(path)  # noqa: PTH100
@@ -39,17 +39,17 @@ def sanitize_for_path(string: str) -> str:  # noqa: D103
     return string
 
 
-def _run_dir():  # noqa: ANN202
+def _run_dir():  # type: ignore[no-untyped-def]  # noqa: ANN202
     run_directory = os.path.join(".", "debug", str(RUN_ID))  # noqa: PTH118
     os.makedirs(run_directory, exist_ok=True)  # noqa: PTH103
     return run_directory
 
 
-def reset_screenshot_run():  # noqa: ANN201, D103
+def reset_screenshot_run():  # type: ignore[no-untyped-def]  # noqa: ANN201, D103
     global RUN_ID  # pylint: disable=global-statement  # noqa: PLW0603
     RUN_ID = 10**10 - int(time.time())
     log.info(f"Run reset, new ID: {RUN_ID}")  # noqa: G004
     return RUN_ID
 
 
-reset_screenshot_run()
+reset_screenshot_run()  # type: ignore[no-untyped-call]

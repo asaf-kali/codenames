@@ -12,7 +12,7 @@ from tests.duet.utils.runner import build_players
 from tests.utils.players.dictated import DictatedTurn
 
 
-def test_happy_flow(board_10: DuetBoard):  # noqa: ANN201, D103
+def test_happy_flow(board_10: DuetBoard):  # type: ignore[no-untyped-def]  # noqa: ANN201, D103
     turns_by_side = {
         DuetSide.SIDE_A: [
             DictatedTurn(clue=Clue(word="A", card_amount=3), guesses=[0, 1, 4]),  # Green, Green, Neutral
@@ -32,7 +32,7 @@ def test_happy_flow(board_10: DuetBoard):  # noqa: ANN201, D103
     assert len(runner.state.given_guesses) == 5  # noqa: PLR2004, S101
 
 
-def test_timer_token_depleted(board_10: DuetBoard):  # noqa: ANN201, D103
+def test_timer_token_depleted(board_10: DuetBoard):  # type: ignore[no-untyped-def]  # noqa: ANN201, D103
     turns_by_side = {
         DuetSide.SIDE_A: [
             DictatedTurn(clue=Clue(word="A", card_amount=3), guesses=[4]),  # Neutral
@@ -53,7 +53,7 @@ def test_timer_token_depleted(board_10: DuetBoard):  # noqa: ANN201, D103
     assert len(runner.state.given_guesses) == 3  # noqa: PLR2004, S101
 
 
-def test_mistake_limit_reached(board_10: DuetBoard):  # noqa: ANN201, D103
+def test_mistake_limit_reached(board_10: DuetBoard):  # type: ignore[no-untyped-def]  # noqa: ANN201, D103
     turns_by_side = {
         DuetSide.SIDE_A: [
             DictatedTurn(clue=Clue(word="A", card_amount=3), guesses=[4]),  # Neutral

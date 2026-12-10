@@ -17,7 +17,7 @@ class PollingTimeout(Exception):  # noqa: D101, N818
         super().__init__(f"Polling timeout after {passed:.2f} seconds (timeout was {timeout_sec})")
 
 
-def fill_input(element: WebElement, value: str):  # noqa: ANN201, D103
+def fill_input(element: WebElement, value: str):  # type: ignore[no-untyped-def]  # noqa: ANN201, D103
     element.send_keys(CLEAR)
     element.send_keys(CLEAR)
     sleep(0.1)
@@ -25,7 +25,7 @@ def fill_input(element: WebElement, value: str):  # noqa: ANN201, D103
     sleep(0.1)
 
 
-def multi_click(element: WebElement, times: int = 3, warn: bool = False):  # noqa: ANN201, D103, FBT001, FBT002
+def multi_click(element: WebElement, times: int = 3, warn: bool = False):  # type: ignore[no-untyped-def]  # noqa: ANN201, D103, FBT001, FBT002
     for _ in range(times):
         try:
             element.click()
@@ -60,5 +60,5 @@ def poll_elements[T](  # noqa: D103
     return element
 
 
-def poll_condition(test: Callable[[], bool], timeout_sec: float = 5, poll_interval_sec: float = 0.2):  # noqa: ANN201, D103
+def poll_condition(test: Callable[[], bool], timeout_sec: float = 5, poll_interval_sec: float = 0.2):  # type: ignore[no-untyped-def]  # noqa: ANN201, D103
     poll_elements(element_getters=[test], timeout_sec=timeout_sec, poll_interval_sec=poll_interval_sec)

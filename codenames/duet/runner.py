@@ -59,13 +59,13 @@ class DuetGameRunner:  # noqa: D101
         return self.state.current_side_state.current_player_role
 
     def run_game(self) -> GameResult:  # noqa: D102
-        self._notify_game_starts()
+        self._notify_game_starts()  # type: ignore[no-untyped-call]
         result = self._run_rounds()
         suffix = "win!" if result.win else "lose!"
         log.info(f"{SEPARATOR}{result.reason}, you {suffix}")  # noqa: G004
         return result
 
-    def _notify_game_starts(self):  # noqa: ANN202
+    def _notify_game_starts(self):  # type: ignore[no-untyped-def]  # noqa: ANN202
         self.players.player_a.on_game_start(board=self.state.side_a.board)
         self.players.player_a.on_game_start(board=self.state.side_b.board.censored)
         self.players.player_b.on_game_start(board=self.state.side_b.board)
@@ -73,10 +73,10 @@ class DuetGameRunner:  # noqa: D101
 
     def _run_rounds(self) -> GameResult:
         while not self.state.is_game_over:
-            self._run_side_turn()
+            self._run_side_turn()  # type: ignore[no-untyped-call]
         return self.state.game_result  # type: ignore  # noqa: PGH003
 
-    def _run_side_turn(self):  # noqa: ANN202
+    def _run_side_turn(self):  # type: ignore[no-untyped-def]  # noqa: ANN202
         side_turn = self.state.current_playing_side
         log.info(f"{SEPARATOR}{wrap(side_turn)} turn.")  # noqa: G004
         team = self.current_team
@@ -88,7 +88,7 @@ class DuetGameRunner:  # noqa: D101
             if self.state.is_sudden_death:
                 break
 
-    def _get_clue_from(self, spymaster: Spymaster):  # noqa: ANN202
+    def _get_clue_from(self, spymaster: Spymaster):  # type: ignore[no-untyped-def, type-arg]  # noqa: ANN202
         state, dual_state = self.state.current_side_state, self.state.current_dual_state
         spymaster_state = state.get_spymaster_state(dual_state=dual_state)
         clue = spymaster.give_clue(game_state=spymaster_state)
@@ -100,14 +100,14 @@ class DuetGameRunner:  # noqa: D101
         for player in self.players:
             player.on_clue_given(given_clue=given_clue)
 
-    def _get_guess_from(self, operative: Operative):  # noqa: ANN202
+    def _get_guess_from(self, operative: Operative):  # type: ignore[no-untyped-def, type-arg]  # noqa: ANN202
         given_guess = self._get_guess_until_valid(operative)
         if given_guess is None:
             return
         for player in self.players:
             player.on_guess_given(given_guess=given_guess)
 
-    def _get_guess_until_valid(self, operative: Operative) -> GivenGuess | None:
+    def _get_guess_until_valid(self, operative: Operative) -> GivenGuess | None:  # type: ignore[type-arg]
         state, dual_state = self.state.current_side_state, self.state.current_dual_state
         operative_state = state.get_operative_state(dual_state=dual_state)
         while True:
