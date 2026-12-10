@@ -37,7 +37,7 @@ log = logging.getLogger(__name__)
 
 
 class DuetPlayerState(PlayerState[DuetColor, DuetTeam]):  # type: ignore[override]  # noqa: D101
-    board: DuetBoard
+    board: DuetBoard  # ty: ignore[incompatible-mutable-override]
     score: Score
     current_player_role: PlayerRole = PlayerRole.SPYMASTER
     current_team: DuetTeam = DuetTeam.MAIN
@@ -139,7 +139,7 @@ class DuetSideState(DuetSpymasterState):  # type: ignore[override]  # noqa: D101
         given_guess = DuetGivenGuess(guessed_card=guessed_card, for_clue=self.last_given_clue)
         log.info(f"Operative: {given_guess}")  # noqa: G004
         self.given_guesses.append(given_guess)
-        self._update_score(card_color=given_guess.guessed_card.color)  # type: ignore[arg-type]
+        self._update_score(card_color=given_guess.guessed_card.color)  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
         if given_guess.correct:
             return given_guess
         log.info("Operative wrong, turn is over")

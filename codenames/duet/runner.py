@@ -44,7 +44,7 @@ class DuetGameRunner:  # noqa: D101
         self.players = players
         if (not state and not board) or (state and board):
             raise ValueError("Exactly one of state or board must be provided.")  # noqa: EM101, TRY003
-        self.state = state or DuetGameState.from_board(board=board)  # type: ignore[arg-type]
+        self.state = state or DuetGameState.from_board(board=board)  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
         self.clue_given_subscribers: list[ClueGivenSubscriber] = []
         self.guess_given_subscribers: list[GuessGivenSubscriber] = []
 

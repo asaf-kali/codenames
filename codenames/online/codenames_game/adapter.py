@@ -178,7 +178,7 @@ class CodenamesGamePlayerAdapter:  # noqa: D101
 
     def start_game(self):  # type: ignore[no-untyped-def]  # noqa: ANN201, D102
         possible_start_game_buttons = [self.get_start_game_button, self.get_play_with_button]
-        start_game_button = self.poll_elements(possible_start_game_buttons)
+        start_game_button = self.poll_elements(possible_start_game_buttons)  # ty: ignore[invalid-argument-type]
         multi_click(start_game_button)
         return self
 
@@ -323,7 +323,7 @@ class CodenamesGamePlayerAdapter:  # noqa: D101
         poll_interval_sec: float = 0.5,
         screenshot: bool = True,  # noqa: FBT001, FBT002
     ) -> T:
-        log.debug(f"Polling [{element_getter.__name__}]...")  # noqa: G004
+        log.debug(f"Polling [{element_getter.__name__}]...")  # noqa: G004  # ty: ignore[missing-attribute]
         return self.poll_elements(
             element_getters=[element_getter],
             timeout_sec=timeout_sec,
