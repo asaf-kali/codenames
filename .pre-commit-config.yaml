@@ -5,6 +5,7 @@ repos:
     rev: v4.1.0
     hooks:
       - id: trailing-whitespace
+        exclude: ^\.gitignore$
       - id: end-of-file-fixer
       - id: check-yaml
       - id: check-added-large-files
@@ -18,6 +19,11 @@ repos:
       - id: check-mypy
         name: check mypy typing
         entry: "just check-mypy"
+        language: system
+        pass_filenames: false
+      - id: check-ty
+        name: check ty typing
+        entry: "just check-ty"
         language: system
         pass_filenames: false
       - id: check-lock

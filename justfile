@@ -82,6 +82,9 @@ check-ruff:
 check-mypy:
     {{ RUN }} mypy .
 
+check-ty:
+    {{ RUN }} ty check
+
 check-pylint:
     {{ RUN }} pylint codenames/ --fail-under=10
 

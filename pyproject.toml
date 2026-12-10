@@ -57,6 +57,7 @@ error-on-warning = true
 [tool.ty.rules]
 unused-ignore-comment = "ignore"
 unused-type-ignore-comment = "ignore"
+
 [build-system]
 requires = ["uv_build>=0.9.15,<0.10.0"]
 build-backend = "uv_build"
