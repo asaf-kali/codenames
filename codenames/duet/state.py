@@ -36,7 +36,7 @@ from codenames.utils.formatting import wrap
 log = logging.getLogger(__name__)
 
 
-class DuetPlayerState(PlayerState[DuetColor, DuetTeam]):  # type: ignore[override]
+class DuetPlayerState(PlayerState[DuetColor, DuetTeam]):  # type: ignore[override, unused-ignore]
     board: DuetBoard  # ty: ignore[incompatible-mutable-override]
     score: Score
     current_player_role: PlayerRole = PlayerRole.SPYMASTER
@@ -71,15 +71,15 @@ class DuetPlayerState(PlayerState[DuetColor, DuetTeam]):  # type: ignore[overrid
         return guesses  # noqa: RET504
 
 
-class DuetSpymasterState(DuetPlayerState, SpymasterState[DuetColor, DuetTeam]):  # type: ignore[override]
+class DuetSpymasterState(DuetPlayerState, SpymasterState[DuetColor, DuetTeam]):  # type: ignore[override, unused-ignore]
     dual_state: DuetOperativeState | None = None
 
 
-class DuetOperativeState(DuetPlayerState, OperativeState[DuetColor, DuetTeam]):  # type: ignore[override]
+class DuetOperativeState(DuetPlayerState, OperativeState[DuetColor, DuetTeam]):  # type: ignore[override, unused-ignore]
     dual_state: DuetSpymasterState | None = None
 
 
-class DuetSideState(DuetSpymasterState):  # type: ignore[override]
+class DuetSideState(DuetSpymasterState):  # type: ignore[override, unused-ignore]
     game_result: GameResult | None = None
 
     @classmethod
