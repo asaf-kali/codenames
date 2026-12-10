@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import logging
-from typing import ContextManager, Iterable  # noqa: UP035
+from typing import TYPE_CHECKING, ContextManager, Iterable  # noqa: UP035
 
 from codenames.classic.runner import ClassicGamePlayers, ClassicGameRunner
 from codenames.classic.team import ClassicTeam
@@ -13,6 +13,9 @@ from codenames.online.codenames_game.adapter import (
     IllegalOperation,
 )
 from codenames.online.codenames_game.agent import Agent, OperativeAgent, SpymasterAgent
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 log = logging.getLogger(__name__)
 
@@ -34,7 +37,9 @@ class CodenamesGameRunner(ContextManager):  # type: ignore[type-arg]
         red_operative: Operative | None = None,  # type: ignore[type-arg]
         show_host: bool = True,  # noqa: FBT001, FBT002
         game_configs: GameConfigs | None = None,
+        trace_dir: Path | None = None,
     ):
+        self._trace_dir = trace_dir
         self._host: CodenamesGamePlayerAdapter | None = None
         self.guests: list[CodenamesGamePlayerAdapter] = []
         blue_spymaster = player_or_agent(blue_spymaster, PlayerRole.SPYMASTER, ClassicTeam.BLUE)
@@ -113,7 +118,9 @@ class CodenamesGameRunner(ContextManager):  # type: ignore[type-arg]
         if not isinstance(host_player, Spymaster):
             raise IllegalOperation("Host player must be a Spymaster.")  # noqa: EM101, TRY003
         game_configs = game_configs or GameConfigs()
-        self._host = CodenamesGamePlayerAdapter(player=host_player, headless=not self._show_host)
+        self._host = CodenamesGamePlayerAdapter(
+            player=host_player, headless=not self._show_host, trace_dir=self._trace_dir
+        )
         self.host.open().host_game()
         self.host.configure_language(language=game_configs.language)
         self.host.choose_role()
@@ -130,8 +137,10 @@ class CodenamesGameRunner(ContextManager):  # type: ignore[type-arg]
         if isinstance(guest_player, Agent):
             log.debug("Not adding agent guest to online game.")
             return self
-        guest = CodenamesGamePlayerAdapter(player=guest_player, game_url=self._running_game_url)
-        guest.open().login().choose_role()  # type: ignore[no-untyped-call]
+        guest = CodenamesGamePlayerAdapter(
+            player=guest_player, game_url=self._running_game_url, trace_dir=self._trace_dir
+        )
+        guest.open().login().choose_role()
         self.guests.append(guest)
         return self
 
@@ -158,7 +167,7 @@ class CodenamesGameRunner(ContextManager):  # type: ignore[type-arg]
         for agent in self.agents:
             agent.set_host_adapter(adapter=self.host)
         self.host.screenshot("game start")
-        self.host.start_game()  # type: ignore[no-untyped-call]
+        self.host.start_game()
         return self
 
     def _handle_clue_given(self, spymaster: Spymaster, clue: Clue):  # type: ignore[no-untyped-def, type-arg]  # noqa: ANN202
