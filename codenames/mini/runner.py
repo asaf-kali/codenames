@@ -1,4 +1,4 @@
-from __future__ import annotations  # noqa: D100
+from __future__ import annotations
 
 import logging
 
@@ -18,8 +18,8 @@ from codenames.mini.state import MiniGameState
 log = logging.getLogger(__name__)
 
 
-class MiniGameRunner:  # noqa: D101
-    def __init__(self, players: TeamPlayers, state: MiniGameState | None = None, board: DuetBoard | None = None):  # noqa: ANN204, D107
+class MiniGameRunner:
+    def __init__(self, players: TeamPlayers, state: MiniGameState | None = None, board: DuetBoard | None = None):  # noqa: ANN204
         self.players = players
         if (not state and not board) or (state and board):
             raise ValueError("Exactly one of state or board must be provided.")  # noqa: EM101, TRY003
@@ -28,18 +28,18 @@ class MiniGameRunner:  # noqa: D101
         self.guess_given_subscribers: list[GuessGivenSubscriber] = []
 
     @property
-    def spymaster(self) -> Spymaster:  # type: ignore[type-arg]  # noqa: D102
+    def spymaster(self) -> Spymaster:  # type: ignore[type-arg]
         return self.players.spymaster
 
     @property
-    def operative(self) -> Operative:  # type: ignore[type-arg]  # noqa: D102
+    def operative(self) -> Operative:  # type: ignore[type-arg]
         return self.players.operative
 
     @property
-    def current_role(self) -> PlayerRole:  # noqa: D102
+    def current_role(self) -> PlayerRole:
         return self.state.current_player_role
 
-    def run_game(self) -> GameResult:  # noqa: D102
+    def run_game(self) -> GameResult:
         self._notify_game_starts()  # type: ignore[no-untyped-call]
         result = self._run_rounds()
         suffix = "win!" if result.win else "lose!"

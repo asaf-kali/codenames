@@ -1,4 +1,4 @@
-from typing import Iterable, NamedTuple  # noqa: D100, UP035
+from typing import Iterable, NamedTuple  # noqa: UP035
 
 from codenames.generic.card import CardColor
 from codenames.generic.exceptions import QuitGame
@@ -8,13 +8,13 @@ from codenames.generic.state import OperativeState, SpymasterState
 from codenames.generic.team import Team
 
 
-class UnexpectedEndOfInput(Exception):  # noqa: D101, N818
-    def __init__(self, player: Player):  # type: ignore[type-arg]  # noqa: ANN204, D107
+class UnexpectedEndOfInput(Exception):  # noqa: N818
+    def __init__(self, player: Player):  # type: ignore[type-arg]  # noqa: ANN204
         self.player = player
 
 
-class DictatedSpymaster[C: CardColor, T: Team, S: SpymasterState](Spymaster[C, T, S]):  # type: ignore[type-arg]  # noqa: D101
-    def __init__(  # noqa: ANN204, D107
+class DictatedSpymaster[C: CardColor, T: Team, S: SpymasterState](Spymaster[C, T, S]):  # type: ignore[type-arg]
+    def __init__(  # noqa: ANN204
         self,
         clues: Iterable[Clue],
         team: T,
@@ -26,7 +26,7 @@ class DictatedSpymaster[C: CardColor, T: Team, S: SpymasterState](Spymaster[C, T
         self.current_index = 0
         self.auto_quit = auto_quit
 
-    def give_clue(self, game_state: SpymasterState) -> Clue:  # type: ignore[type-arg]  # noqa: ARG002, D102
+    def give_clue(self, game_state: SpymasterState) -> Clue:  # type: ignore[type-arg]  # noqa: ARG002
         if self.current_index >= len(self.clues):
             if self.auto_quit:
                 raise QuitGame(self)
@@ -36,8 +36,8 @@ class DictatedSpymaster[C: CardColor, T: Team, S: SpymasterState](Spymaster[C, T
         return clue
 
 
-class DictatedOperative[C: CardColor, T: Team, S: OperativeState](Operative[C, T, S]):  # type: ignore[type-arg]  # noqa: D101
-    def __init__(  # noqa: ANN204, D107
+class DictatedOperative[C: CardColor, T: Team, S: OperativeState](Operative[C, T, S]):  # type: ignore[type-arg]
+    def __init__(  # noqa: ANN204
         self,
         guesses: Iterable[Guess],
         team: T,
@@ -49,7 +49,7 @@ class DictatedOperative[C: CardColor, T: Team, S: OperativeState](Operative[C, T
         self.current_index = 0
         self.auto_quit = auto_quit
 
-    def guess(self, game_state: OperativeState) -> Guess:  # type: ignore[type-arg]  # noqa: ARG002, D102
+    def guess(self, game_state: OperativeState) -> Guess:  # type: ignore[type-arg]  # noqa: ARG002
         if self.current_index >= len(self.guesses):
             if self.auto_quit:
                 raise QuitGame(self)
@@ -59,6 +59,6 @@ class DictatedOperative[C: CardColor, T: Team, S: OperativeState](Operative[C, T
         return guess
 
 
-class DictatedTurn(NamedTuple):  # noqa: D101
+class DictatedTurn(NamedTuple):
     clue: Clue
     guesses: list[int]

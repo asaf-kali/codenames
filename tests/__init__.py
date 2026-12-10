@@ -1,3 +1,3 @@
-from tests.utils.logging import configure_logging  # noqa: D104
+from tests.utils.logging import configure_logging
 
 configure_logging()  # type: ignore[no-untyped-call]

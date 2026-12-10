@@ -1,4 +1,4 @@
-from typing import Iterable, Optional  # noqa: D100, UP035
+from typing import Iterable, Optional  # noqa: UP035
 from unittest.mock import Mock
 
 from codenames.classic.board import ClassicBoard
@@ -17,7 +17,7 @@ from tests.classic.utils.dictated import (
 from tests.utils.players.dictated import DictatedTurn
 
 
-def run_game(  # noqa: D103, PLR0913
+def run_game(  # noqa: PLR0913
     board: ClassicBoard,
     all_turns: list[DictatedTurn],
     clue_given_sub: Optional[ClueGivenSubscriber] = None,  # noqa: UP007
@@ -40,7 +40,7 @@ def run_game(  # noqa: D103, PLR0913
     return runner
 
 
-def build_players(all_turns: Iterable[DictatedTurn], first_team: ClassicTeam = ClassicTeam.BLUE) -> ClassicGamePlayers:  # noqa: D103
+def build_players(all_turns: Iterable[DictatedTurn], first_team: ClassicTeam = ClassicTeam.BLUE) -> ClassicGamePlayers:
     team_to_turns: dict[ClassicTeam, list[DictatedTurn]] = {ClassicTeam.BLUE: [], ClassicTeam.RED: []}
     current_team = first_team
     for turn in all_turns:
@@ -51,7 +51,7 @@ def build_players(all_turns: Iterable[DictatedTurn], first_team: ClassicTeam = C
     return ClassicGamePlayers(blue_team=blue_team, red_team=red_team)
 
 
-def build_team(team: ClassicTeam, turns: Iterable[DictatedTurn]) -> TeamPlayers:  # noqa: D103
+def build_team(team: ClassicTeam, turns: Iterable[DictatedTurn]) -> TeamPlayers:
     clues = [turn.clue for turn in turns]
     guesses = [Guess(card_index=index) for turn in turns for index in turn.guesses]
     spymaster = ClassicDictatedSpymaster(clues=clues, team=team)

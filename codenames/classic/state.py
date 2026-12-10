@@ -1,4 +1,4 @@
-import logging  # noqa: D100
+import logging
 from typing import Any, Self
 
 from pydantic import field_validator
@@ -30,52 +30,52 @@ from codenames.utils.formatting import wrap
 log = logging.getLogger(__name__)
 
 
-class ClassicPlayerState(PlayerState[ClassicColor, ClassicTeam]):  # noqa: D101
+class ClassicPlayerState(PlayerState[ClassicColor, ClassicTeam]):
     score: Score
     current_player_role: PlayerRole = PlayerRole.SPYMASTER
 
     @field_validator("board", mode="before")
     @classmethod
-    def parse_board(cls, v: Any) -> ClassicBoard:  # noqa: ANN401, D102
+    def parse_board(cls, v: Any) -> ClassicBoard:  # noqa: ANN401
         return ClassicBoard.model_validate(v)
 
     @field_validator("current_team", mode="before")
     @classmethod
-    def parse_current_team(cls, v: Any) -> ClassicTeam:  # noqa: ANN401, D102
+    def parse_current_team(cls, v: Any) -> ClassicTeam:  # noqa: ANN401
         return ClassicTeam(v)
 
     @field_validator("given_clues", mode="before")
     @classmethod
-    def parse_given_clues(cls, v: Any) -> list[ClassicGivenClue]:  # noqa: ANN401, D102
+    def parse_given_clues(cls, v: Any) -> list[ClassicGivenClue]:  # noqa: ANN401
         clues = [ClassicGivenClue.model_validate(value) for value in v]
         return clues  # noqa: RET504
 
     @field_validator("given_guesses", mode="before")
     @classmethod
-    def parse_given_guesses(cls, v: Any) -> list[ClassicGivenGuess]:  # noqa: ANN401, D102
+    def parse_given_guesses(cls, v: Any) -> list[ClassicGivenGuess]:  # noqa: ANN401
         guesses = [ClassicGivenGuess.model_validate(value) for value in v]
         return guesses  # noqa: RET504
 
 
-class ClassicSpymasterState(ClassicPlayerState, SpymasterState[ClassicColor, ClassicTeam]):  # noqa: D101
+class ClassicSpymasterState(ClassicPlayerState, SpymasterState[ClassicColor, ClassicTeam]):
     pass
 
 
-class ClassicOperativeState(ClassicPlayerState, OperativeState[ClassicColor, ClassicTeam]):  # noqa: D101
+class ClassicOperativeState(ClassicPlayerState, OperativeState[ClassicColor, ClassicTeam]):
     left_guesses: int
 
 
-class ClassicGameState(ClassicSpymasterState):  # noqa: D101
+class ClassicGameState(ClassicSpymasterState):
     left_guesses: int = 0
     winner: Winner | None = None
 
     @classmethod
-    def from_language(cls, language: str) -> Self:  # noqa: D102
+    def from_language(cls, language: str) -> Self:
         board = ClassicBoard.from_language(language)
         return cls.from_board(board=board)
 
     @classmethod
-    def from_board(cls, board: ClassicBoard) -> Self:  # noqa: D102
+    def from_board(cls, board: ClassicBoard) -> Self:
         if not board.is_clean:
             raise ValueError("Board must be clean.")  # noqa: EM101, TRY003
         first_team = _determine_first_team(board)
@@ -88,7 +88,7 @@ class ClassicGameState(ClassicSpymasterState):  # noqa: D101
         )
 
     @property
-    def spymaster_state(self) -> ClassicSpymasterState:  # noqa: D102
+    def spymaster_state(self) -> ClassicSpymasterState:
         return ClassicSpymasterState(
             board=self.board,
             given_clues=self.given_clues,
@@ -100,7 +100,7 @@ class ClassicGameState(ClassicSpymasterState):  # noqa: D101
         )
 
     @property
-    def operative_state(self) -> ClassicOperativeState:  # noqa: D102
+    def operative_state(self) -> ClassicOperativeState:
         return ClassicOperativeState(
             board=self.board.censored,
             given_clues=self.given_clues,
@@ -112,14 +112,14 @@ class ClassicGameState(ClassicSpymasterState):  # noqa: D101
         )
 
     @property
-    def last_given_clue(self) -> GivenClue:  # type: ignore[type-arg]  # noqa: D102
+    def last_given_clue(self) -> GivenClue:  # type: ignore[type-arg]
         return self.given_clues[-1]
 
     @property
-    def is_game_over(self) -> bool:  # noqa: D102
+    def is_game_over(self) -> bool:
         return self.winner is not None
 
-    def process_clue(self, clue: Clue) -> ClassicGivenClue | None:  # noqa: D102
+    def process_clue(self, clue: Clue) -> ClassicGivenClue | None:
         if self.is_game_over:
             raise GameIsOver
         if self.current_player_role != PlayerRole.SPYMASTER:
@@ -139,7 +139,7 @@ class ClassicGameState(ClassicSpymasterState):  # noqa: D101
         self.current_player_role = PlayerRole.OPERATIVE
         return given_clue
 
-    def process_guess(self, guess: Guess) -> ClassicGivenGuess | None:  # noqa: D102
+    def process_guess(self, guess: Guess) -> ClassicGivenGuess | None:
         if self.is_game_over:
             raise GameIsOver
         if self.current_player_role != PlayerRole.OPERATIVE:

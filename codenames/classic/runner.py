@@ -1,4 +1,4 @@
-from __future__ import annotations  # noqa: D100
+from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
@@ -23,12 +23,12 @@ log = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
-class ClassicGamePlayers:  # noqa: D101
+class ClassicGamePlayers:
     blue_team: TeamPlayers
     red_team: TeamPlayers
 
     @staticmethod
-    def from_collection(*players: Player) -> ClassicGamePlayers:  # type: ignore[type-arg]  # noqa: D102
+    def from_collection(*players: Player) -> ClassicGamePlayers:  # type: ignore[type-arg]
         if len(players) != 4:  # noqa: PLR2004
             raise ValueError("There must be exactly 4 players")  # noqa: EM101, TRY003
         blue_team = find_team(players, team=ClassicTeam.BLUE)
@@ -36,29 +36,29 @@ class ClassicGamePlayers:  # noqa: D101
         return ClassicGamePlayers(blue_team=blue_team, red_team=red_team)
 
     @property
-    def spymasters(self) -> tuple[Spymaster, Spymaster]:  # type: ignore[type-arg]  # noqa: D102
+    def spymasters(self) -> tuple[Spymaster, Spymaster]:  # type: ignore[type-arg]
         return self.blue_team.spymaster, self.red_team.spymaster
 
     @property
-    def operatives(self) -> tuple[Operative, Operative]:  # type: ignore[type-arg]  # noqa: D102
+    def operatives(self) -> tuple[Operative, Operative]:  # type: ignore[type-arg]
         return self.blue_team.operative, self.red_team.operative
 
     @property
-    def all(self) -> tuple[Spymaster, Operative, Spymaster, Operative]:  # type: ignore[type-arg]  # noqa: D102
+    def all(self) -> tuple[Spymaster, Operative, Spymaster, Operative]:  # type: ignore[type-arg]
         return self.blue_team.spymaster, self.blue_team.operative, self.red_team.spymaster, self.red_team.operative
 
-    def __iter__(self) -> Iterator[Player]:  # type: ignore[type-arg]  # noqa: D105
+    def __iter__(self) -> Iterator[Player]:  # type: ignore[type-arg]
         return iter(self.all)
 
-    def get_player(self, team: ClassicTeam, role: PlayerRole) -> Player:  # type: ignore[type-arg]  # noqa: D102
+    def get_player(self, team: ClassicTeam, role: PlayerRole) -> Player:  # type: ignore[type-arg]
         team_players = self.blue_team if team == ClassicTeam.BLUE else self.red_team
         if role == PlayerRole.SPYMASTER:
             return team_players.spymaster
         return team_players.operative
 
 
-class ClassicGameRunner:  # noqa: D101
-    def __init__(  # noqa: ANN204, D107
+class ClassicGameRunner:
+    def __init__(  # noqa: ANN204
         self,
         players: ClassicGamePlayers,
         state: ClassicGameState | None = None,
@@ -74,26 +74,26 @@ class ClassicGameRunner:  # noqa: D101
         self.guess_given_subscribers: list[GuessGivenSubscriber] = []
 
     @property
-    def spymasters(self) -> tuple[Spymaster, Spymaster]:  # type: ignore[type-arg]  # noqa: D102
+    def spymasters(self) -> tuple[Spymaster, Spymaster]:  # type: ignore[type-arg]
         return self.players.spymasters
 
     @property
-    def operatives(self) -> tuple[Operative, Operative]:  # type: ignore[type-arg]  # noqa: D102
+    def operatives(self) -> tuple[Operative, Operative]:  # type: ignore[type-arg]
         return self.players.operatives
 
     @property
-    def blue_team(self) -> TeamPlayers:  # noqa: D102
+    def blue_team(self) -> TeamPlayers:
         return self.players.blue_team
 
     @property
-    def red_team(self) -> TeamPlayers:  # noqa: D102
+    def red_team(self) -> TeamPlayers:
         return self.players.red_team
 
     @property
-    def winner(self) -> Winner | None:  # noqa: D102
+    def winner(self) -> Winner | None:
         return self.state.winner
 
-    def run_game(self) -> Winner:  # noqa: D102
+    def run_game(self) -> Winner:
         self._notify_game_starts()  # type: ignore[no-untyped-call]
         winner = self._run_rounds()
         log.info(f"{SEPARATOR}{winner.reason.value}, {wrap(winner.team)} team wins!")  # noqa: G004
@@ -147,7 +147,7 @@ class ClassicGameRunner:  # noqa: D101
                 pass
 
 
-def find_team(players: Collection[Player], team: ClassicTeam) -> TeamPlayers:  # type: ignore[type-arg]  # noqa: D103
+def find_team(players: Collection[Player], team: ClassicTeam) -> TeamPlayers:  # type: ignore[type-arg]
     spymaster = operative = None
     for player in players:
         if player.team == team:

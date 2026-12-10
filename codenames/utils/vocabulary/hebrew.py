@@ -1,4 +1,4 @@
-HEBREW_WORDS = list(  # noqa: D100
+HEBREW_WORDS = list(
     {
         "אביב",
         "אגרטל",

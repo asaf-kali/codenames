@@ -1,16 +1,16 @@
-from __future__ import annotations  # noqa: D100
+from __future__ import annotations
 
 from codenames.generic.card import CardColor
 
 
-class ClassicColor(CardColor):  # noqa: D101
+class ClassicColor(CardColor):
     BLUE = "BLUE"
     RED = "RED"
     NEUTRAL = "NEUTRAL"
     ASSASSIN = "ASSASSIN"
 
     @property
-    def emoji(self) -> str:  # noqa: D102
+    def emoji(self) -> str:
         return CARD_COLOR_TO_EMOJI[self]
 
 

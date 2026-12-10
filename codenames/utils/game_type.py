@@ -1,7 +1,7 @@
-from enum import StrEnum  # noqa: D100
+from enum import StrEnum
 
 
-class GameType(StrEnum):  # noqa: D101
+class GameType(StrEnum):
     CLASSIC = "classic"
     DUET = "duet"
     MINI = "mini"

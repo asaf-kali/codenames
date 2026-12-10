@@ -1,4 +1,4 @@
-from __future__ import annotations  # noqa: D100
+from __future__ import annotations
 
 import abc
 
@@ -8,13 +8,13 @@ from codenames.classic.team import ClassicTeam
 from codenames.generic.player import Operative, Player, Spymaster
 
 
-class ClassicPlayer(Player[ClassicColor, ClassicTeam]):  # noqa: D101
+class ClassicPlayer(Player[ClassicColor, ClassicTeam]):
     pass
 
 
-class ClassicSpymaster(Spymaster[ClassicColor, ClassicTeam, ClassicSpymasterState], abc.ABC):  # noqa: D101
+class ClassicSpymaster(Spymaster[ClassicColor, ClassicTeam, ClassicSpymasterState], abc.ABC):
     pass
 
 
-class ClassicOperative(Operative[ClassicColor, ClassicTeam, ClassicOperativeState], abc.ABC):  # noqa: D101
+class ClassicOperative(Operative[ClassicColor, ClassicTeam, ClassicOperativeState], abc.ABC):
     pass

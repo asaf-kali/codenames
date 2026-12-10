@@ -1,4 +1,4 @@
-import logging  # noqa: D100
+import logging
 import os
 import time
 from typing import TYPE_CHECKING
@@ -14,7 +14,7 @@ RUN_ID = 0
 SCREENSHOT_COUNT = 0
 
 
-def save_screenshot(adapter: "CodenamesGamePlayerAdapter", tag: str, raise_on_error: bool = False) -> str | None:  # noqa: D103, FBT001, FBT002
+def save_screenshot(adapter: "CodenamesGamePlayerAdapter", tag: str, raise_on_error: bool = False) -> str | None:  # noqa: FBT001, FBT002
     try:
         global SCREENSHOT_COUNT  # pylint: disable=global-statement  # noqa: PLW0603
         SCREENSHOT_COUNT += 1
@@ -32,7 +32,7 @@ def save_screenshot(adapter: "CodenamesGamePlayerAdapter", tag: str, raise_on_er
     return path_abs
 
 
-def sanitize_for_path(string: str) -> str:  # noqa: D103
+def sanitize_for_path(string: str) -> str:
     string = string.lower()
     for char in BAD_PATH_CHARS:
         string = string.replace(char, "")
@@ -45,7 +45,7 @@ def _run_dir():  # type: ignore[no-untyped-def]  # noqa: ANN202
     return run_directory
 
 
-def reset_screenshot_run():  # type: ignore[no-untyped-def]  # noqa: ANN201, D103
+def reset_screenshot_run():  # type: ignore[no-untyped-def]  # noqa: ANN201
     global RUN_ID  # pylint: disable=global-statement  # noqa: PLW0603
     RUN_ID = 10**10 - int(time.time())
     log.info(f"Run reset, new ID: {RUN_ID}")  # noqa: G004

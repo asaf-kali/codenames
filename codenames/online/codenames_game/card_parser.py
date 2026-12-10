@@ -1,4 +1,4 @@
-import logging  # noqa: D100
+import logging
 from dataclasses import dataclass
 
 from selenium.webdriver.common.by import By
@@ -19,7 +19,7 @@ CSS_CLASS_TO_CLASSIC_COLOR = {
 
 
 @dataclass
-class ParseResult:  # noqa: D101
+class ParseResult:
     card: ClassicCard
     index: int
 

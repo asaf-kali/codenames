@@ -1,4 +1,4 @@
-from __future__ import annotations  # noqa: D100
+from __future__ import annotations
 
 import logging
 import random
@@ -14,30 +14,30 @@ from codenames.utils.vocabulary.languages import get_vocabulary
 log = logging.getLogger(__name__)
 
 
-class ClassicBoard(Board[ClassicColor]):  # noqa: D101
+class ClassicBoard(Board[ClassicColor]):
     @property
-    def red_cards(self) -> ClassicCards:  # noqa: D102
+    def red_cards(self) -> ClassicCards:
         return self.cards_for_color(ClassicColor.RED)
 
     @property
-    def blue_cards(self) -> ClassicCards:  # noqa: D102
+    def blue_cards(self) -> ClassicCards:
         return self.cards_for_color(ClassicColor.BLUE)
 
     @property
-    def neutral_cards(self) -> ClassicCards:  # noqa: D102
+    def neutral_cards(self) -> ClassicCards:
         return self.cards_for_color(ClassicColor.NEUTRAL)
 
     @property
-    def assassin_cards(self) -> ClassicCards:  # noqa: D102
+    def assassin_cards(self) -> ClassicCards:
         return self.cards_for_color(ClassicColor.ASSASSIN)
 
     @classmethod
-    def from_language(cls, language: str) -> Self:  # noqa: D102
+    def from_language(cls, language: str) -> Self:
         vocabulary = get_vocabulary(language=language)
         return cls.from_vocabulary(vocabulary=vocabulary)
 
     @classmethod
-    def from_vocabulary(  # noqa: D102
+    def from_vocabulary(
         cls,
         vocabulary: Vocabulary,
         board_size: int = 25,

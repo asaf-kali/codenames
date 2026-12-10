@@ -1,4 +1,4 @@
-from __future__ import annotations  # noqa: D100
+from __future__ import annotations
 
 import logging
 import os
@@ -35,7 +35,7 @@ log = logging.getLogger(__name__)
 WEBAPP_URL = "https://codenames.game/"
 
 
-class CodenamesGameLanguage(StrEnum):  # noqa: D101
+class CodenamesGameLanguage(StrEnum):
     ENGLISH = "english"
     HEBREW = "hebrew"
 
@@ -43,17 +43,17 @@ class CodenamesGameLanguage(StrEnum):  # noqa: D101
 DEFAULT_LANGUAGE = CodenamesGameLanguage.ENGLISH
 
 
-class IllegalOperation(Exception):  # noqa: D101, N818
+class IllegalOperation(Exception):  # noqa: N818
     pass
 
 
 @dataclass
-class GameConfigs:  # noqa: D101
+class GameConfigs:
     language: CodenamesGameLanguage = DEFAULT_LANGUAGE
 
 
-class CodenamesGamePlayerAdapter:  # noqa: D101
-    def __init__(  # noqa: ANN204, D107
+class CodenamesGamePlayerAdapter:
+    def __init__(  # noqa: ANN204
         self,
         player: Player,  # type: ignore[type-arg]
         implicitly_wait: int = 1,
@@ -77,21 +77,21 @@ class CodenamesGamePlayerAdapter:  # noqa: D101
     # Utils #
 
     @property
-    def log_prefix(self) -> str:  # noqa: D102
+    def log_prefix(self) -> str:
         return wrap(self.player.name)
 
-    def __str__(self) -> str:  # noqa: D105
+    def __str__(self) -> str:
         return f"{self.player} adapter"
 
     # Methods #
 
-    def open(self) -> CodenamesGamePlayerAdapter:  # noqa: D102
+    def open(self) -> CodenamesGamePlayerAdapter:
         game_url = self.game_url or WEBAPP_URL
         log.info(f"{self.log_prefix} opening {game_url}")  # noqa: G004
         self.driver.get(game_url)
         return self
 
-    def host_game(self) -> CodenamesGamePlayerAdapter:  # noqa: D102
+    def host_game(self) -> CodenamesGamePlayerAdapter:
         log.info(f"{self.log_prefix} creating a room...")  # noqa: G004
         create_room_button = self.poll_element(self.get_create_room_button)
         multi_click(create_room_button)
@@ -100,7 +100,7 @@ class CodenamesGamePlayerAdapter:  # noqa: D101
         log.info(f"{self.log_prefix} New game created")  # noqa: G004
         return self
 
-    def try_click_full_settings(self) -> bool:  # noqa: D102
+    def try_click_full_settings(self) -> bool:
         try:
             full_settings_button = self.poll_element(self.get_full_settings_button, timeout_sec=3)
             full_settings_button.click()
@@ -111,13 +111,13 @@ class CodenamesGamePlayerAdapter:  # noqa: D101
             self.screenshot("no full settings button")
             return False
 
-    def click_language_selector(self) -> bool:  # noqa: D102
+    def click_language_selector(self) -> bool:
         language_selector = self.poll_element(self.get_language_selector)
         language_selector.click()
         sleep(0.2)
         return True
 
-    def try_pick_language(self, language: str) -> bool:  # noqa: D102
+    def try_pick_language(self, language: str) -> bool:
         try:
 
             def get_language_flag() -> WebElement:
@@ -132,7 +132,7 @@ class CodenamesGamePlayerAdapter:  # noqa: D101
             self.screenshot("language selection failed")
             return False
 
-    def configure_language(self, language: CodenamesGameLanguage):  # type: ignore[no-untyped-def]  # noqa: ANN201, D102
+    def configure_language(self, language: CodenamesGameLanguage):  # type: ignore[no-untyped-def]  # noqa: ANN201
         # if language == DEFAULT_LANGUAGE:
         #     log.debug("Skipping language configuration")
         #     return
@@ -146,7 +146,7 @@ class CodenamesGamePlayerAdapter:  # noqa: D101
             self.click_language_selector()
             self.try_pick_language(language_code)
 
-    def login(self):  # type: ignore[no-untyped-def]  # noqa: ANN201, D102
+    def login(self):  # type: ignore[no-untyped-def]  # noqa: ANN201
         log.info(f"{self.log_prefix} logging in...")  # noqa: G004
         # Enter nickname
         nickname_input = self.poll_element(self.get_nickname_input)
@@ -156,7 +156,7 @@ class CodenamesGamePlayerAdapter:  # noqa: D101
         multi_click(submit_button)
         return self
 
-    def choose_role(self) -> CodenamesGamePlayerAdapter:  # noqa: D102
+    def choose_role(self) -> CodenamesGamePlayerAdapter:
         log.info(f"{self.log_prefix} picking role...")  # noqa: G004
         join_button = self.get_join_button()
         # self.screenshot(f"before-join")
@@ -166,7 +166,7 @@ class CodenamesGamePlayerAdapter:  # noqa: D101
         self.screenshot("after-join")
         return self
 
-    def get_game_url(self) -> str:  # noqa: D102
+    def get_game_url(self) -> str:
         if self.game_url:
             return self.game_url
         players_button = self.poll_element(self.get_players_button)
@@ -176,13 +176,13 @@ class CodenamesGamePlayerAdapter:  # noqa: D101
         players_button.click()
         return self.game_url  # type: ignore  # noqa: PGH003
 
-    def start_game(self):  # type: ignore[no-untyped-def]  # noqa: ANN201, D102
+    def start_game(self):  # type: ignore[no-untyped-def]  # noqa: ANN201
         possible_start_game_buttons = [self.get_start_game_button, self.get_play_with_button]
         start_game_button = self.poll_elements(possible_start_game_buttons)  # ty: ignore[invalid-argument-type]
         multi_click(start_game_button)
         return self
 
-    def parse_board(self, language: str) -> ClassicBoard:  # noqa: D102
+    def parse_board(self, language: str) -> ClassicBoard:
         log.debug("Parsing board...")
         card_containers = self.poll_element(self.get_card_containers)
         parse_results = [_parse_card(card) for card in card_containers]
@@ -191,7 +191,7 @@ class CodenamesGamePlayerAdapter:  # noqa: D101
         log.debug("Board parsed.")
         return ClassicBoard(language=language, cards=cards)
 
-    def transmit_clue(self, clue: Clue) -> CodenamesGamePlayerAdapter:  # noqa: D102
+    def transmit_clue(self, clue: Clue) -> CodenamesGamePlayerAdapter:
         log.debug(f"Sending clue: {clue}")  # noqa: G004
         # Clue value
         clue_input = self.poll_element(self.get_clue_input)
@@ -214,7 +214,7 @@ class CodenamesGamePlayerAdapter:  # noqa: D101
         sleep(2)
         return self
 
-    def transmit_guess(self, guess: Guess) -> CodenamesGamePlayerAdapter:  # noqa: D102
+    def transmit_guess(self, guess: Guess) -> CodenamesGamePlayerAdapter:
         log.debug(f"Sending guess: {guess}")  # noqa: G004
         if guess.card_index == PASS_GUESS:
             end_guessing_button = self.poll_element(self.get_end_guessing_button)
@@ -229,55 +229,55 @@ class CodenamesGamePlayerAdapter:  # noqa: D101
         sleep(1.5)
         return self
 
-    def close(self):  # type: ignore[no-untyped-def]  # noqa: ANN201, D102
+    def close(self):  # type: ignore[no-untyped-def]  # noqa: ANN201
         try:  # noqa: SIM105
             self.driver.close()
-        except:  # pylint: disable=bare-except  # noqa: E722, PGH004, S110
+        except:  # pylint: disable=bare-except  # noqa: E722, S110
             pass
 
     # Elements #
 
-    def get_create_room_button(self) -> WebElement:  # noqa: D102
+    def get_create_room_button(self) -> WebElement:
         return self.driver.find_element(by=By.LINK_TEXT, value="CREATE ROOM")
 
-    def get_play_with_button(self) -> WebElement:  # noqa: D102
+    def get_play_with_button(self) -> WebElement:
         return self.driver.find_element(By.XPATH, value="//button[contains(text(),'Play with')]")
 
-    def get_start_game_button(self) -> WebElement:  # noqa: D102
+    def get_start_game_button(self) -> WebElement:
         return self.driver.find_element(By.XPATH, value="//button[contains(text(),'Start New Game')]")
 
-    def get_login_submit_button(self) -> WebElement:  # noqa: D102
+    def get_login_submit_button(self) -> WebElement:
         return self.driver.find_element(by=By.CSS_SELECTOR, value="button[type='submit']")
 
-    def get_nickname_input(self) -> WebElement:  # noqa: D102
+    def get_nickname_input(self) -> WebElement:
         return self.driver.find_element(by=By.ID, value="nickname-input")
 
-    def get_full_settings_button(self) -> WebElement:  # noqa: D102
+    def get_full_settings_button(self) -> WebElement:
         return self.driver.find_element(by=By.XPATH, value="//button[contains(text(),'Full Settings')]")
 
-    def get_language_selector(self) -> WebElement:  # noqa: D102
+    def get_language_selector(self) -> WebElement:
         return self.driver.find_element(by=By.XPATH, value="//*[contains(text(),'Select language of words')]")
 
-    def get_language_option(self, language_code: str) -> WebElement:  # noqa: D102
+    def get_language_option(self, language_code: str) -> WebElement:
         return self.driver.find_element(by=By.CLASS_NAME, value=language_code)
 
-    def get_team_window(self) -> WebElement:  # noqa: D102
-        team_window_id = f"teamBoard-{self.player.team.value.lower()}"  # noqa: PGH003
+    def get_team_window(self) -> WebElement:
+        team_window_id = f"teamBoard-{self.player.team.value.lower()}"
         return self.driver.find_element(by=By.ID, value=team_window_id)
 
-    def get_join_button(self) -> WebElement:  # noqa: D102
+    def get_join_button(self) -> WebElement:
         team_window = self.poll_element(self.get_team_window)
         role_name = "Spymaster" if isinstance(self.player, Spymaster) else "Operative"
         join_button_text = f"Join as {role_name}"
         return team_window.find_element(by=By.XPATH, value=f".//*[contains(text(),'{join_button_text}')]")
 
-    def get_players_button(self) -> WebElement:  # noqa: D102
+    def get_players_button(self) -> WebElement:
         return self.driver.find_element(by=By.XPATH, value="//*[contains(text(),'Players')]")
 
-    def get_clip_input(self) -> WebElement:  # noqa: D102
+    def get_clip_input(self) -> WebElement:
         return self.driver.find_element(by=By.ID, value="clip-input")
 
-    def get_card_containers(self) -> list[WebElement]:  # noqa: D102
+    def get_card_containers(self) -> list[WebElement]:
         card_elements = self.driver.find_elements(by=By.CLASS_NAME, value="card")
         card_elements = [element for element in card_elements if element.text != ""]
         if len(card_elements) < 25:  # noqa: PLR2004
@@ -285,38 +285,38 @@ class CodenamesGamePlayerAdapter:  # noqa: D101
             raise ValueError(msg)
         return self.driver.find_elements(By.XPATH, value="//div[@role='img']")
 
-    def get_clue_input(self) -> WebElement:  # noqa: D102
+    def get_clue_input(self) -> WebElement:
         return self.driver.find_element(By.CSS_SELECTOR, value="input[name='clue']")
 
-    def get_number_wrapper(self) -> WebElement:  # noqa: D102
+    def get_number_wrapper(self) -> WebElement:
         return self.driver.find_element(By.CLASS_NAME, value="numSelect-wrapper")
 
-    def get_number_option(self, container: WebElement, number: int) -> WebElement:  # noqa: D102
+    def get_number_option(self, container: WebElement, number: int) -> WebElement:
         number_css_selector = f".//div[contains(text(),'{number}')]"
         return container.find_element(By.XPATH, value=number_css_selector)
 
-    def get_give_clue_button(self) -> WebElement:  # noqa: D102
+    def get_give_clue_button(self) -> WebElement:
         return self.driver.find_element(by=By.XPATH, value="//button[contains(text(),'Give Clue')]")
 
-    def get_card_picker(self, card_index: int) -> WebElement:  # noqa: D102
+    def get_card_picker(self, card_index: int) -> WebElement:
         picker_xpath = f"//button[@tabindex='{card_index}']"
         return self.driver.find_element(By.XPATH, value=picker_xpath)
 
-    def get_end_guessing_button(self) -> WebElement:  # noqa: D102
+    def get_end_guessing_button(self) -> WebElement:
         end_guessing_xpath = "//button[contains(text(),'End Guessing')]"
         return self.driver.find_element(by=By.XPATH, value=end_guessing_xpath)
 
-    def get_clue_text(self) -> WebElement:  # noqa: D102
+    def get_clue_text(self) -> WebElement:
         xpath = "/html/body/div/div/div/div/div[3]/div/main/div[2]/main/div/article/p[1]"
         return self.driver.find_element(by=By.XPATH, value=xpath)
 
-    def get_cards_text(self) -> WebElement:  # noqa: D102
+    def get_cards_text(self) -> WebElement:
         xpath = "/html/body/div/div/div/div/div[3]/div/main/div[2]/main/div/article/p[2]"
         return self.driver.find_element(by=By.XPATH, value=xpath)
 
     # Other #
 
-    def poll_element[T](  # noqa: D102
+    def poll_element[T](
         self,
         element_getter: Callable[[], T],
         timeout_sec: float = 15,
@@ -331,7 +331,7 @@ class CodenamesGamePlayerAdapter:  # noqa: D101
             screenshot=screenshot,
         )
 
-    def poll_elements[T](  # noqa: D102
+    def poll_elements[T](
         self,
         element_getters: list[Callable[[], T]],
         timeout_sec: float = 15,
@@ -348,16 +348,16 @@ class CodenamesGamePlayerAdapter:  # noqa: D101
                 self.screenshot("failed polling")
             raise
 
-    def screenshot(self, tag: str, raise_on_error: bool = False) -> str | None:  # noqa: D102, FBT001, FBT002
+    def screenshot(self, tag: str, raise_on_error: bool = False) -> str | None:  # noqa: FBT001, FBT002
         return save_screenshot(adapter=self, tag=tag, raise_on_error=raise_on_error)
 
-    def poll_clue_given(self) -> Clue:  # noqa: D102
+    def poll_clue_given(self) -> Clue:
         log.debug("Polling for clue given...")
         clue_text = self.poll_element(self.get_clue_text, timeout_sec=180, poll_interval_sec=2)
         cards_text = self.poll_element(self.get_cards_text)
         return Clue(word=clue_text.text.strip(), card_amount=int(cards_text.text[0]))
 
-    def detect_visibility_change(self, revealed_card_indexes: set[int]) -> int | None:  # noqa: D102
+    def detect_visibility_change(self, revealed_card_indexes: set[int]) -> int | None:
         log.debug("Looking for visibility change...")
         board = self.parse_board(language="")
         for i, card in enumerate(board.cards):
@@ -367,14 +367,14 @@ class CodenamesGamePlayerAdapter:  # noqa: D101
         log.debug("No visibility change found")
         return None
 
-    def has_clue_text(self) -> bool:  # noqa: D102
+    def has_clue_text(self) -> bool:
         try:
             self.poll_element(self.get_clue_text, screenshot=False, timeout_sec=2)
             return True  # noqa: TRY300
         except PollingTimeout:
             return False
 
-    def poll_guess_given(self, game_state: OperativeState) -> Guess:  # type: ignore[type-arg]  # noqa: D102
+    def poll_guess_given(self, game_state: OperativeState) -> Guess:  # type: ignore[type-arg]
         log.debug("Polling for guess given...")
         revealed_card_indexes = set(game_state.board.revealed_card_indexes)
         should_return = False
@@ -396,7 +396,7 @@ LANGUAGE_CODES: Mapping[CodenamesGameLanguage, str] = {
 }
 
 
-def get_language_code(language: CodenamesGameLanguage) -> str:  # noqa: D103
+def get_language_code(language: CodenamesGameLanguage) -> str:
     if language in LANGUAGE_CODES:
         return LANGUAGE_CODES[language]
     return language.value[:2]

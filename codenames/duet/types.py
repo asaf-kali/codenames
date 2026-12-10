@@ -1,4 +1,4 @@
-from codenames.duet.card import DuetColor  # noqa: D100
+from codenames.duet.card import DuetColor
 from codenames.duet.team import DuetTeam
 from codenames.generic.card import Card
 from codenames.generic.move import GivenClue, GivenGuess

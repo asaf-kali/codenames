@@ -1,4 +1,4 @@
-from typing import Iterable  # noqa: D100, UP035
+from typing import Iterable  # noqa: UP035
 
 from codenames.duet.card import DuetColor
 from codenames.duet.player import DuetPlayer
@@ -8,16 +8,16 @@ from codenames.generic.move import Clue, Guess
 from tests.utils.players.dictated import DictatedOperative, DictatedSpymaster
 
 
-class DuetDictatedSpymaster(DictatedSpymaster[DuetColor, DuetTeam, DuetSpymasterState]):  # noqa: D101
+class DuetDictatedSpymaster(DictatedSpymaster[DuetColor, DuetTeam, DuetSpymasterState]):
     pass
 
 
-class DuetDictatedOperative(DictatedOperative[DuetColor, DuetTeam, DuetOperativeState]):  # noqa: D101
+class DuetDictatedOperative(DictatedOperative[DuetColor, DuetTeam, DuetOperativeState]):
     pass
 
 
-class DictatedDuetPlayer(DuetPlayer):  # noqa: D101
-    def __init__(  # noqa: ANN204, D107
+class DictatedDuetPlayer(DuetPlayer):
+    def __init__(  # noqa: ANN204
         self,
         clues: Iterable[Clue],
         guesses: Iterable[Guess],
@@ -36,8 +36,8 @@ class DictatedDuetPlayer(DuetPlayer):  # noqa: D101
             auto_quit=auto_quit,
         )
 
-    def give_clue(self, game_state: DuetSpymasterState) -> Clue:  # noqa: D102
+    def give_clue(self, game_state: DuetSpymasterState) -> Clue:
         return self._spymaster.give_clue(game_state=game_state)
 
-    def guess(self, game_state: DuetOperativeState) -> Guess:  # noqa: D102
+    def guess(self, game_state: DuetOperativeState) -> Guess:
         return self._operative.guess(game_state=game_state)

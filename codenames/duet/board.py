@@ -1,4 +1,4 @@
-from __future__ import annotations  # noqa: D100
+from __future__ import annotations
 
 import logging
 import random
@@ -12,34 +12,34 @@ from codenames.utils.builder import extract_random_subset
 log = logging.getLogger(__name__)
 
 
-class DuetBoard(Board[DuetColor]):  # noqa: D101
+class DuetBoard(Board[DuetColor]):
     @classmethod
-    def cast(cls, board: Board[DuetColor]) -> Self:  # noqa: D102
+    def cast(cls, board: Board[DuetColor]) -> Self:
         return cls(language=board.language, cards=board.cards)
 
     @property
-    def is_clean(self) -> bool:  # noqa: D102
+    def is_clean(self) -> bool:
         base = super().is_clean
         return base and not self.irrelevant_cards
 
     @property
-    def green_cards(self) -> DuetCards:  # noqa: D102
+    def green_cards(self) -> DuetCards:
         return self.cards_for_color(DuetColor.GREEN)
 
     @property
-    def neutral_cards(self) -> DuetCards:  # noqa: D102
+    def neutral_cards(self) -> DuetCards:
         return self.cards_for_color(DuetColor.NEUTRAL)
 
     @property
-    def assassin_cards(self) -> DuetCards:  # noqa: D102
+    def assassin_cards(self) -> DuetCards:
         return self.cards_for_color(DuetColor.ASSASSIN)
 
     @property
-    def irrelevant_cards(self) -> DuetCards:  # noqa: D102
+    def irrelevant_cards(self) -> DuetCards:
         return self.cards_for_color(DuetColor.IRRELEVANT)
 
     @classmethod
-    def from_vocabulary(  # noqa: D102
+    def from_vocabulary(
         cls,
         vocabulary: Vocabulary,
         board_size: int = 25,
@@ -64,7 +64,7 @@ class DuetBoard(Board[DuetColor]):  # noqa: D101
         return cls(language=vocabulary.language, cards=all_cards)
 
     @classmethod
-    def dual_board(cls, board: DuetBoard, overlap_ratio: float = 3, seed: int | None = None) -> Self:  # noqa: D102
+    def dual_board(cls, board: DuetBoard, overlap_ratio: float = 3, seed: int | None = None) -> Self:
         if seed:
             random.seed(seed)
         # Given board analysis

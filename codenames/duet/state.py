@@ -1,4 +1,4 @@
-from __future__ import annotations  # noqa: D100
+from __future__ import annotations
 
 import logging
 from enum import StrEnum
@@ -36,7 +36,7 @@ from codenames.utils.formatting import wrap
 log = logging.getLogger(__name__)
 
 
-class DuetPlayerState(PlayerState[DuetColor, DuetTeam]):  # type: ignore[override]  # noqa: D101
+class DuetPlayerState(PlayerState[DuetColor, DuetTeam]):  # type: ignore[override]
     board: DuetBoard  # ty: ignore[incompatible-mutable-override]
     score: Score
     current_player_role: PlayerRole = PlayerRole.SPYMASTER
@@ -44,66 +44,66 @@ class DuetPlayerState(PlayerState[DuetColor, DuetTeam]):  # type: ignore[overrid
     dual_given_words: list[str] = []  # noqa: RUF012
 
     @property
-    def illegal_clue_words(self) -> WordGroup:  # noqa: D102
+    def illegal_clue_words(self) -> WordGroup:
         base = super().illegal_clue_words
         return *base, *self.dual_given_words
 
     @field_validator("board", mode="before")
     @classmethod
-    def parse_board(cls, v: Any) -> DuetBoard:  # noqa: ANN401, D102
+    def parse_board(cls, v: Any) -> DuetBoard:  # noqa: ANN401
         return DuetBoard.model_validate(v)
 
     @field_validator("current_team", mode="before")
     @classmethod
-    def parse_current_team(cls, v: Any) -> DuetTeam:  # noqa: ANN401, D102
+    def parse_current_team(cls, v: Any) -> DuetTeam:  # noqa: ANN401
         return DuetTeam(v)
 
     @field_validator("given_clues", mode="before")
     @classmethod
-    def parse_given_clues(cls, v: Any) -> list[DuetGivenClue]:  # noqa: ANN401, D102
+    def parse_given_clues(cls, v: Any) -> list[DuetGivenClue]:  # noqa: ANN401
         clues = [DuetGivenClue.model_validate(value) for value in v]
         return clues  # noqa: RET504
 
     @field_validator("given_guesses", mode="before")
     @classmethod
-    def parse_given_guesses(cls, v: Any) -> list[DuetGivenGuess]:  # noqa: ANN401, D102
+    def parse_given_guesses(cls, v: Any) -> list[DuetGivenGuess]:  # noqa: ANN401
         guesses = [DuetGivenGuess.model_validate(value) for value in v]
         return guesses  # noqa: RET504
 
 
-class DuetSpymasterState(DuetPlayerState, SpymasterState[DuetColor, DuetTeam]):  # type: ignore[override]  # noqa: D101
+class DuetSpymasterState(DuetPlayerState, SpymasterState[DuetColor, DuetTeam]):  # type: ignore[override]
     dual_state: DuetOperativeState | None = None
 
 
-class DuetOperativeState(DuetPlayerState, OperativeState[DuetColor, DuetTeam]):  # type: ignore[override]  # noqa: D101
+class DuetOperativeState(DuetPlayerState, OperativeState[DuetColor, DuetTeam]):  # type: ignore[override]
     dual_state: DuetSpymasterState | None = None
 
 
-class DuetSideState(DuetSpymasterState):  # type: ignore[override]  # noqa: D101
+class DuetSideState(DuetSpymasterState):  # type: ignore[override]
     game_result: GameResult | None = None
 
     @classmethod
-    def from_board(cls, board: DuetBoard) -> Self:  # noqa: D102
+    def from_board(cls, board: DuetBoard) -> Self:
         score = Score.new(green=len(board.green_cards))
         return cls(board=board, score=score)
 
     @property
-    def last_given_clue(self) -> GivenClue:  # type: ignore[type-arg]  # noqa: D102
+    def last_given_clue(self) -> GivenClue:  # type: ignore[type-arg]
         return self.given_clues[-1]
 
     @property
-    def is_game_over(self) -> bool:  # noqa: D102
+    def is_game_over(self) -> bool:
         return self.game_result is not None
 
     @property
-    def spymaster_state(self) -> DuetSpymasterState:  # noqa: D102
+    def spymaster_state(self) -> DuetSpymasterState:
         return self.get_spymaster_state(None)
 
     @property
-    def operative_state(self) -> DuetOperativeState:  # noqa: D102
+    def operative_state(self) -> DuetOperativeState:
         return self.get_operative_state(None)
 
-    def process_clue(self, clue: Clue) -> DuetGivenClue | None:  # noqa: D102
+    def process_clue(self, clue: Clue) -> DuetGivenClue | None:
         if self.is_game_over:
             raise GameIsOver
         if self.current_player_role != PlayerRole.SPYMASTER:
@@ -122,7 +122,7 @@ class DuetSideState(DuetSpymasterState):  # type: ignore[override]  # noqa: D101
         self.current_player_role = PlayerRole.OPERATIVE
         return given_clue
 
-    def process_guess(self, guess: Guess) -> DuetGivenGuess | None:  # noqa: D102
+    def process_guess(self, guess: Guess) -> DuetGivenGuess | None:
         if self.is_game_over:
             raise GameIsOver
         if self.current_player_role != PlayerRole.OPERATIVE:
@@ -146,7 +146,7 @@ class DuetSideState(DuetSpymasterState):  # type: ignore[override]  # noqa: D101
         self._end_turn()  # type: ignore[no-untyped-call]
         return given_guess
 
-    def dual_card_revealed(self, guess: Guess):  # type: ignore[no-untyped-def]  # noqa: ANN201, D102
+    def dual_card_revealed(self, guess: Guess):  # type: ignore[no-untyped-def]  # noqa: ANN201
         card = self.board[guess.card_index]
         if card.revealed:
             assert card.color != DuetColor.GREEN  # This should not happen  # noqa: S101
@@ -156,7 +156,7 @@ class DuetSideState(DuetSpymasterState):  # type: ignore[override]  # noqa: D101
         card.color = DuetColor.IRRELEVANT  # This is a hack, but effectively what happens
         card.revealed = True
 
-    def get_spymaster_state(self, dual_state: DuetSideState | None) -> DuetSpymasterState:  # noqa: D102
+    def get_spymaster_state(self, dual_state: DuetSideState | None) -> DuetSpymasterState:
         dual_player_state = dual_state.get_operative_state(None) if dual_state else None
         return DuetSpymasterState(
             board=self.board,
@@ -170,7 +170,7 @@ class DuetSideState(DuetSpymasterState):  # type: ignore[override]  # noqa: D101
             dual_state=dual_player_state,
         )
 
-    def get_operative_state(self, dual_state: DuetSideState | None) -> DuetOperativeState:  # noqa: D102
+    def get_operative_state(self, dual_state: DuetSideState | None) -> DuetOperativeState:
         dual_player_state = dual_state.get_spymaster_state(None) if dual_state else None
         return DuetOperativeState(
             board=DuetBoard.cast(self.board.censored),
@@ -211,16 +211,16 @@ class DuetSideState(DuetSpymasterState):  # type: ignore[override]  # noqa: D101
             self.game_result = TARGET_REACHED
 
 
-class DuetSide(StrEnum):  # noqa: D101
+class DuetSide(StrEnum):
     SIDE_A = "SIDE_A"
     SIDE_B = "SIDE_B"
 
     @property
-    def opposite(self) -> DuetSide:  # noqa: D102
+    def opposite(self) -> DuetSide:
         return DuetSide.SIDE_B if self == DuetSide.SIDE_A else DuetSide.SIDE_A
 
 
-class DuetGameState(BaseModel):  # noqa: D101
+class DuetGameState(BaseModel):
     side_a: DuetSideState
     side_b: DuetSideState
     current_playing_side: DuetSide = DuetSide.SIDE_A
@@ -228,12 +228,12 @@ class DuetGameState(BaseModel):  # noqa: D101
     allowed_mistakes: int = 9
 
     @classmethod
-    def from_board(cls, board: DuetBoard) -> DuetGameState:  # noqa: D102
+    def from_board(cls, board: DuetBoard) -> DuetGameState:
         dual_board = DuetBoard.dual_board(board=board)
         return cls.from_boards(board_a=board, board_b=dual_board)
 
     @classmethod
-    def from_boards(cls, board_a: DuetBoard, board_b: DuetBoard) -> DuetGameState:  # noqa: D102
+    def from_boards(cls, board_a: DuetBoard, board_b: DuetBoard) -> DuetGameState:
         if not board_a.is_clean or not board_b.is_clean:
             raise ValueError("Boards must be clean.")  # noqa: EM101, TRY003
         side_a = DuetSideState.from_board(board_a)
@@ -241,7 +241,7 @@ class DuetGameState(BaseModel):  # noqa: D101
         return cls(side_a=side_a, side_b=side_b)
 
     @property
-    def game_result(self) -> GameResult | None:  # noqa: D102, PLR0911
+    def game_result(self) -> GameResult | None:  # noqa: PLR0911
         # If the timer runs out, the game is lost
         if self.timer_tokens < 0:
             return TIMER_TOKENS_DEPLETED
@@ -265,29 +265,29 @@ class DuetGameState(BaseModel):  # noqa: D101
         return TARGET_REACHED
 
     @property
-    def is_sudden_death(self) -> bool:  # noqa: D102
+    def is_sudden_death(self) -> bool:
         return self.timer_tokens == 0
 
     @property
-    def is_game_over(self) -> bool:  # noqa: D102
+    def is_game_over(self) -> bool:
         return self.game_result is not None
 
     @property
-    def current_side_state(self) -> DuetSideState:  # noqa: D102
+    def current_side_state(self) -> DuetSideState:
         return self.side_a if self.current_playing_side == DuetSide.SIDE_A else self.side_b
 
     @property
-    def current_dual_state(self) -> DuetSideState:  # noqa: D102
+    def current_dual_state(self) -> DuetSideState:
         return self.side_b if self.current_playing_side == DuetSide.SIDE_A else self.side_a
 
-    def process_clue(self, clue: Clue) -> DuetGivenClue | None:  # noqa: D102
+    def process_clue(self, clue: Clue) -> DuetGivenClue | None:
         side_state = self.current_side_state
         given_clue = side_state.process_clue(clue)
         if given_clue:
             self.current_dual_state.dual_given_words.append(given_clue.formatted_word)
         return given_clue
 
-    def process_guess(self, guess: Guess) -> DuetGivenGuess | None:  # noqa: D102
+    def process_guess(self, guess: Guess) -> DuetGivenGuess | None:
         given_guess = self.current_side_state.process_guess(guess)
         # If the guess is wrong or passed the turn, the timer is updated
         if not given_guess or not given_guess.correct:

@@ -1,4 +1,4 @@
-from __future__ import annotations  # noqa: D100
+from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Callable  # noqa: UP035
@@ -12,13 +12,13 @@ GuessGivenSubscriber = Callable[[Operative, Guess], None]  # type: ignore[type-a
 
 
 @dataclass(frozen=True)
-class TeamPlayers:  # noqa: D101
+class TeamPlayers:
     spymaster: Spymaster  # type: ignore[type-arg]
     operative: Operative  # type: ignore[type-arg]
 
-    def __iter__(self):  # type: ignore[no-untyped-def]  # noqa: ANN204, D105
+    def __iter__(self):  # type: ignore[no-untyped-def]  # noqa: ANN204
         return iter([self.spymaster, self.operative])
 
-    def __post_init__(self):  # type: ignore[no-untyped-def]  # noqa: ANN204, D105
+    def __post_init__(self):  # type: ignore[no-untyped-def]  # noqa: ANN204
         if self.spymaster.team != self.operative.team:
             raise ValueError("Spymaster and Operative must be on the same team")  # noqa: EM101, TRY003

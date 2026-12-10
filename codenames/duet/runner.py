@@ -1,4 +1,4 @@
-from __future__ import annotations  # noqa: D100
+from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
@@ -23,24 +23,24 @@ log = logging.getLogger(__name__)
 
 
 @dataclass
-class DuetGamePlayers:  # noqa: D101
+class DuetGamePlayers:
     player_a: DuetPlayer
     player_b: DuetPlayer
 
     @property
-    def team_a(self) -> TeamPlayers:  # noqa: D102
+    def team_a(self) -> TeamPlayers:
         return TeamPlayers(spymaster=self.player_a, operative=self.player_b)
 
     @property
-    def team_b(self) -> TeamPlayers:  # noqa: D102
+    def team_b(self) -> TeamPlayers:
         return TeamPlayers(spymaster=self.player_b, operative=self.player_a)
 
-    def __iter__(self) -> Iterator[DuetPlayer]:  # noqa: D105
+    def __iter__(self) -> Iterator[DuetPlayer]:
         return iter([self.player_a, self.player_b])
 
 
-class DuetGameRunner:  # noqa: D101
-    def __init__(self, players: DuetGamePlayers, state: DuetGameState | None = None, board: DuetBoard | None = None):  # noqa: ANN204, D107
+class DuetGameRunner:
+    def __init__(self, players: DuetGamePlayers, state: DuetGameState | None = None, board: DuetBoard | None = None):  # noqa: ANN204
         self.players = players
         if (not state and not board) or (state and board):
             raise ValueError("Exactly one of state or board must be provided.")  # noqa: EM101, TRY003
@@ -49,16 +49,16 @@ class DuetGameRunner:  # noqa: D101
         self.guess_given_subscribers: list[GuessGivenSubscriber] = []
 
     @property
-    def current_team(self) -> TeamPlayers:  # noqa: D102
+    def current_team(self) -> TeamPlayers:
         if self.state.current_playing_side == DuetSide.SIDE_A:
             return self.players.team_a
         return self.players.team_b
 
     @property
-    def current_role(self) -> PlayerRole:  # noqa: D102
+    def current_role(self) -> PlayerRole:
         return self.state.current_side_state.current_player_role
 
-    def run_game(self) -> GameResult:  # noqa: D102
+    def run_game(self) -> GameResult:
         self._notify_game_starts()  # type: ignore[no-untyped-call]
         result = self._run_rounds()
         suffix = "win!" if result.win else "lose!"

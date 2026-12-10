@@ -1,12 +1,12 @@
-from __future__ import annotations  # noqa: D100
+from __future__ import annotations
 
 from codenames.duet.card import DuetColor
 from codenames.generic.team import Team
 
 
-class DuetTeam(Team):  # noqa: D101
+class DuetTeam(Team):
     MAIN = "MAIN"
 
     @property
-    def as_card_color(self) -> DuetColor:  # noqa: D102
+    def as_card_color(self) -> DuetColor:
         return DuetColor.GREEN  # Naive implementation

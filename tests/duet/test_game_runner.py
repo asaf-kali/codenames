@@ -1,4 +1,4 @@
-from typing import Generator  # noqa: D100, UP035
+from typing import Generator  # noqa: UP035
 from unittest import mock
 
 import pytest
@@ -25,14 +25,14 @@ from tests.utils.players.dictated import DictatedSpymaster, DictatedTurn
 
 
 @pytest.fixture(autouse=True)
-def board_10_state(board_10: DuetBoard, board_10_dual: DuetBoard) -> Generator[DuetGameState, None, None]:  # noqa: D103, UP043
+def board_10_state(board_10: DuetBoard, board_10_dual: DuetBoard) -> Generator[DuetGameState, None, None]:
     with mock.patch.object(target=DuetGameState, attribute="from_board") as from_board_mock:
         game_state = DuetGameState.from_boards(board_a=board_10, board_b=board_10_dual)
         from_board_mock.return_value = game_state
         yield game_state
 
 
-def test_game_runner_spymaster_state(board_10_state: DuetGameState):  # type: ignore[no-untyped-def]  # noqa: ANN201, D103
+def test_game_runner_spymaster_state(board_10_state: DuetGameState):  # type: ignore[no-untyped-def]  # noqa: ANN201
     board_a, board_b = board_10_state.side_a.board, board_10_state.side_b.board  # noqa: F841
     all_turns = [
         DictatedTurn(clue=Clue(word="A", card_amount=2), guesses=[0, 1, PASS_GUESS]),
@@ -43,46 +43,46 @@ def test_game_runner_spymaster_state(board_10_state: DuetGameState):  # type: ig
         run_duet_game(state=board_10_state, all_turns=all_turns)
 
     calls = give_clue_mock.hook.calls
-    assert len(calls) == 2  # noqa: PLR2004, S101
+    assert len(calls) == 2
     game_state_1: DuetSpymasterState = calls[0].kwargs["game_state"]
     game_state_2: DuetSpymasterState = calls[1].kwargs["game_state"]
 
     # game_state_1 - First turn - Player A spymaster, Player B operative
-    assert isinstance(game_state_1, DuetSpymasterState)  # noqa: S101
+    assert isinstance(game_state_1, DuetSpymasterState)
     for card in game_state_1.board:
-        assert card.color is not None  # noqa: S101
-    assert game_state_1.given_clues == []  # noqa: S101
-    assert game_state_1.given_guesses == []  # noqa: S101
-    assert game_state_1.given_clue_words == ()  # noqa: S101
+        assert card.color is not None
+    assert game_state_1.given_clues == []
+    assert game_state_1.given_guesses == []
+    assert game_state_1.given_clue_words == ()
     dual_state_1 = game_state_1.dual_state
-    assert isinstance(dual_state_1, DuetOperativeState)  # noqa: S101
+    assert isinstance(dual_state_1, DuetOperativeState)
     for card in dual_state_1.board:
-        assert card.color is None  # noqa: S101
+        assert card.color is None
 
     # game_state_2 - Second turn - Player B spymaster, Player A operative
-    assert isinstance(game_state_2, DuetSpymasterState)  # noqa: S101
+    assert isinstance(game_state_2, DuetSpymasterState)
     for card in game_state_2.board:
-        assert card.color is not None  # noqa: S101
-    assert game_state_2.given_clues == []  # noqa: S101
-    assert game_state_2.given_guesses == []  # noqa: S101
-    assert game_state_2.given_clue_words == ()  # noqa: S101
-    assert "a" in game_state_2.illegal_clue_words  # noqa: S101
+        assert card.color is not None
+    assert game_state_2.given_clues == []
+    assert game_state_2.given_guesses == []
+    assert game_state_2.given_clue_words == ()
+    assert "a" in game_state_2.illegal_clue_words
     # dual_state_2 - Censored state A, where player B is an operative
     dual_state_2 = game_state_2.dual_state
-    assert isinstance(dual_state_2, DuetOperativeState)  # noqa: S101
-    assert dual_state_2.board.cards[0].revealed  # noqa: S101
-    assert dual_state_2.board.cards[1].revealed  # noqa: S101
+    assert isinstance(dual_state_2, DuetOperativeState)
+    assert dual_state_2.board.cards[0].revealed
+    assert dual_state_2.board.cards[1].revealed
     for i in range(2, 10):
-        assert not dual_state_2.board.cards[i].revealed  # noqa: S101
-    assert dual_state_2.given_clues == [DuetGivenClue(word="a", card_amount=2, team=DuetTeam.MAIN)]  # noqa: S101
-    assert dual_state_2.given_guesses == [  # noqa: S101
+        assert not dual_state_2.board.cards[i].revealed
+    assert dual_state_2.given_clues == [DuetGivenClue(word="a", card_amount=2, team=DuetTeam.MAIN)]
+    assert dual_state_2.given_guesses == [
         DuetGivenGuess(for_clue=dual_state_2.given_clues[0], guessed_card=board_a[0]),
         DuetGivenGuess(for_clue=dual_state_2.given_clues[0], guessed_card=board_a[1]),
     ]
-    assert dual_state_2.given_clue_words == ("a",)  # noqa: S101
+    assert dual_state_2.given_clue_words == ("a",)
 
 
-def test_tokens_run_out_game(board_10_state: DuetGameState):  # type: ignore[no-untyped-def]  # noqa: ANN201, D103
+def test_tokens_run_out_game(board_10_state: DuetGameState):  # type: ignore[no-untyped-def]  # noqa: ANN201
     board_10_state.timer_tokens = 3
     turns_by_side = {
         DuetSide.SIDE_A: [
@@ -102,10 +102,10 @@ def test_tokens_run_out_game(board_10_state: DuetGameState):  # type: ignore[no-
     runner = DuetGameRunner(players=players, state=board_10_state)
     runner.run_game()
 
-    assert runner.state.game_result == TIMER_TOKENS_DEPLETED  # noqa: S101
+    assert runner.state.game_result == TIMER_TOKENS_DEPLETED
 
 
-def test_mistakes_run_out_game(board_10_state: DuetGameState):  # type: ignore[no-untyped-def]  # noqa: ANN201, D103
+def test_mistakes_run_out_game(board_10_state: DuetGameState):  # type: ignore[no-untyped-def]  # noqa: ANN201
     board_10_state.allowed_mistakes = 4
     turns_by_side = {
         DuetSide.SIDE_A: [
@@ -121,10 +121,10 @@ def test_mistakes_run_out_game(board_10_state: DuetGameState):  # type: ignore[n
     runner = DuetGameRunner(players=players, state=board_10_state)
     runner.run_game()
 
-    assert runner.state.game_result == MISTAKE_LIMIT_REACHED  # noqa: S101
+    assert runner.state.game_result == MISTAKE_LIMIT_REACHED
 
 
-def test_sudden_death(board_10_state: DuetGameState):  # type: ignore[no-untyped-def]  # noqa: ANN201, D103
+def test_sudden_death(board_10_state: DuetGameState):  # type: ignore[no-untyped-def]  # noqa: ANN201
     board_10_state.timer_tokens = 3
     turns_by_side = {
         DuetSide.SIDE_A: [
@@ -144,6 +144,6 @@ def test_sudden_death(board_10_state: DuetGameState):  # type: ignore[no-untyped
     runner = DuetGameRunner(players=players, state=board_10_state)
     runner.run_game()
 
-    assert runner.state.game_result == TARGET_REACHED  # noqa: S101
-    assert runner.state.timer_tokens == 0  # noqa: S101
-    assert runner.state.is_sudden_death  # noqa: S101
+    assert runner.state.game_result == TARGET_REACHED
+    assert runner.state.timer_tokens == 0
+    assert runner.state.is_sudden_death
