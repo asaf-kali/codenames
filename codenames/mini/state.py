@@ -1,4 +1,4 @@
-import logging
+import logging  # noqa: D100
 
 from codenames.duet.score import MISTAKE_LIMIT_REACHED, TIMER_TOKENS_DEPLETED
 from codenames.duet.state import DuetSideState
@@ -9,15 +9,15 @@ from codenames.generic.player import PlayerRole
 log = logging.getLogger(__name__)
 
 
-class MiniGameState(DuetSideState):
+class MiniGameState(DuetSideState):  # noqa: D101
     timer_tokens: int = 5
     allowed_mistakes: int = 4
 
     @property
-    def is_sudden_death(self) -> bool:
+    def is_sudden_death(self) -> bool:  # noqa: D102
         return self.timer_tokens == 0
 
-    def process_guess(self, guess: Guess) -> DuetGivenGuess | None:
+    def process_guess(self, guess: Guess) -> DuetGivenGuess | None:  # noqa: D102
         given_guess = super().process_guess(guess)
         # If the guess is correct, there is nothing to do
         if given_guess and given_guess.correct:
@@ -26,7 +26,7 @@ class MiniGameState(DuetSideState):
         self._update_tokens(is_mistake=given_guess is not None)
         return given_guess
 
-    def _update_tokens(self, is_mistake: bool) -> None:
+    def _update_tokens(self, is_mistake: bool) -> None:  # noqa: FBT001
         if self.timer_tokens >= 0:
             self.timer_tokens -= 1
         if self.timer_tokens == 0:

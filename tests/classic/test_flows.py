@@ -1,4 +1,4 @@
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock  # noqa: D100
 
 from codenames.classic.board import ClassicBoard
 from codenames.classic.team import ClassicTeam
@@ -9,17 +9,17 @@ from tests.classic.utils.runner import run_game
 from tests.utils.players.dictated import DictatedTurn
 
 
-def test_blue_reveals_all_and_wins(board_10: ClassicBoard):
+def test_blue_reveals_all_and_wins(board_10: ClassicBoard):  # noqa: ANN201, D103
     all_turns = [
         DictatedTurn(clue=Clue(word="A", card_amount=2), guesses=[0, 1, PASS_GUESS]),
         DictatedTurn(clue=Clue(word="B", card_amount=2), guesses=[4, 5, PASS_GUESS]),
         DictatedTurn(clue=Clue(word="C", card_amount=2), guesses=[2, 3]),
     ]
     runner = run_game(board=board_10, all_turns=all_turns)
-    assert runner.winner == Winner(team=ClassicTeam.BLUE, reason=WinningReason.TARGET_SCORE_REACHED)
+    assert runner.winner == Winner(team=ClassicTeam.BLUE, reason=WinningReason.TARGET_SCORE_REACHED)  # noqa: S101
 
 
-def test_red_reveals_all_and_wins(board_10: ClassicBoard):
+def test_red_reveals_all_and_wins(board_10: ClassicBoard):  # noqa: ANN201, D103
     all_turns = [
         DictatedTurn(clue=Clue(word="A", card_amount=2), guesses=[0, 1, PASS_GUESS]),
         DictatedTurn(clue=Clue(word="B", card_amount=2), guesses=[4, 5, PASS_GUESS]),
@@ -27,18 +27,18 @@ def test_red_reveals_all_and_wins(board_10: ClassicBoard):
         DictatedTurn(clue=Clue(word="D", card_amount=1), guesses=[6]),
     ]
     runner = run_game(board=board_10, all_turns=all_turns)
-    assert runner.winner == Winner(team=ClassicTeam.RED, reason=WinningReason.TARGET_SCORE_REACHED)
+    assert runner.winner == Winner(team=ClassicTeam.RED, reason=WinningReason.TARGET_SCORE_REACHED)  # noqa: S101
 
 
-def test_blue_picks_assassin_and_red_wins(board_10: ClassicBoard):
+def test_blue_picks_assassin_and_red_wins(board_10: ClassicBoard):  # noqa: ANN201, D103
     all_turns = [
         DictatedTurn(clue=Clue(word="A", card_amount=2), guesses=[0, 9]),
     ]
     runner = run_game(board=board_10, all_turns=all_turns)
-    assert runner.winner == Winner(team=ClassicTeam.RED, reason=WinningReason.OPPONENT_HIT_ASSASSIN)
+    assert runner.winner == Winner(team=ClassicTeam.RED, reason=WinningReason.OPPONENT_HIT_ASSASSIN)  # noqa: S101
 
 
-def test_blue_picks_red_and_red_wins(board_10: ClassicBoard):
+def test_blue_picks_red_and_red_wins(board_10: ClassicBoard):  # noqa: ANN201, D103
     all_turns = [
         DictatedTurn(clue=Clue(word="A", card_amount=2), guesses=[0, 7]),  # Hits neutral
         DictatedTurn(clue=Clue(word="B", card_amount=2), guesses=[4, 5, 1]),  # Hits blue
@@ -51,9 +51,9 @@ def test_blue_picks_red_and_red_wins(board_10: ClassicBoard):
         ClassicGivenClue(word="b", card_amount=2, team=ClassicTeam.RED),
         ClassicGivenClue(word="c", card_amount=1, team=ClassicTeam.BLUE),
     ]
-    assert runner.winner == Winner(team=ClassicTeam.RED, reason=WinningReason.TARGET_SCORE_REACHED)
-    assert runner.state.given_clues == expected_given_clues
-    assert runner.state.given_guesses == [
+    assert runner.winner == Winner(team=ClassicTeam.RED, reason=WinningReason.TARGET_SCORE_REACHED)  # noqa: S101
+    assert runner.state.given_clues == expected_given_clues  # noqa: S101
+    assert runner.state.given_guesses == [  # noqa: S101
         ClassicGivenGuess(for_clue=expected_given_clues[0], guessed_card=board_10[0]),
         ClassicGivenGuess(for_clue=expected_given_clues[0], guessed_card=board_10[7]),
         ClassicGivenGuess(for_clue=expected_given_clues[1], guessed_card=board_10[4]),
@@ -64,7 +64,7 @@ def test_blue_picks_red_and_red_wins(board_10: ClassicBoard):
     ]
 
 
-def test_clue_subscribers_are_notified(board_10: ClassicBoard):
+def test_clue_subscribers_are_notified(board_10: ClassicBoard):  # noqa: ANN201, D103
     clue_given_subscriber = MagicMock()
     all_turns = [
         DictatedTurn(clue=Clue(word="A", card_amount=2), guesses=[0, 1, PASS_GUESS]),
@@ -75,7 +75,7 @@ def test_clue_subscribers_are_notified(board_10: ClassicBoard):
     runner = run_game(board=board_10, all_turns=all_turns, clue_given_sub=clue_given_subscriber)
 
     sent_args = [call[0] for call in clue_given_subscriber.call_args_list]
-    assert sent_args == [
+    assert sent_args == [  # noqa: S101
         (
             runner.players.blue_team.spymaster,
             Clue(word="A", card_amount=2),
@@ -95,7 +95,7 @@ def test_clue_subscribers_are_notified(board_10: ClassicBoard):
     ]
 
 
-def test_guess_subscribers_are_notified(board_10: ClassicBoard):
+def test_guess_subscribers_are_notified(board_10: ClassicBoard):  # noqa: ANN201, D103
     guess_given_subscriber = MagicMock()
     all_turns = [
         DictatedTurn(clue=Clue(word="A", card_amount=2), guesses=[0, 1, PASS_GUESS]),
@@ -106,7 +106,7 @@ def test_guess_subscribers_are_notified(board_10: ClassicBoard):
     runner = run_game(board=board_10, all_turns=all_turns, guess_given_sub=guess_given_subscriber)
 
     sent_args = [call[0] for call in guess_given_subscriber.call_args_list]
-    assert sent_args == [
+    assert sent_args == [  # noqa: S101
         (
             runner.players.blue_team.operative,
             Guess(card_index=0),
@@ -142,7 +142,7 @@ def test_guess_subscribers_are_notified(board_10: ClassicBoard):
     ]
 
 
-def test_turns_switch_when_operatives_use_extra_guess(board_10: ClassicBoard):
+def test_turns_switch_when_operatives_use_extra_guess(board_10: ClassicBoard):  # noqa: ANN201, D103
     all_turns = [
         DictatedTurn(clue=Clue(word="A", card_amount=2), guesses=[0, 1, 2]),
         DictatedTurn(clue=Clue(word="B", card_amount=1), guesses=[4, 5]),
@@ -155,9 +155,9 @@ def test_turns_switch_when_operatives_use_extra_guess(board_10: ClassicBoard):
         ClassicGivenClue(word="b", card_amount=1, team=ClassicTeam.RED),
         ClassicGivenClue(word="c", card_amount=1, team=ClassicTeam.BLUE),
     ]
-    assert runner.winner == Winner(team=ClassicTeam.BLUE, reason=WinningReason.TARGET_SCORE_REACHED)
-    assert runner.state.given_clues == expected_given_clues
-    assert runner.state.given_guesses == [
+    assert runner.winner == Winner(team=ClassicTeam.BLUE, reason=WinningReason.TARGET_SCORE_REACHED)  # noqa: S101
+    assert runner.state.given_clues == expected_given_clues  # noqa: S101
+    assert runner.state.given_guesses == [  # noqa: S101
         ClassicGivenGuess(for_clue=expected_given_clues[0], guessed_card=board_10[0]),
         ClassicGivenGuess(for_clue=expected_given_clues[0], guessed_card=board_10[1]),
         ClassicGivenGuess(for_clue=expected_given_clues[0], guessed_card=board_10[2]),
@@ -167,34 +167,34 @@ def test_turns_switch_when_operatives_use_extra_guess(board_10: ClassicBoard):
     ]
 
 
-def test_spymaster_quit_ends_game(board_10: ClassicBoard):
+def test_spymaster_quit_ends_game(board_10: ClassicBoard):  # noqa: ANN201, D103
     all_turns = [
         DictatedTurn(clue=Clue(word="A", card_amount=2), guesses=[0, 1, PASS_GUESS]),
         DictatedTurn(clue=Clue(word="B", card_amount=QUIT_GAME), guesses=[]),
     ]
     runner = run_game(board=board_10, all_turns=all_turns)
 
-    assert runner.winner == Winner(team=ClassicTeam.BLUE, reason=WinningReason.OPPONENT_QUIT)
-    assert runner.state.given_clues == [
+    assert runner.winner == Winner(team=ClassicTeam.BLUE, reason=WinningReason.OPPONENT_QUIT)  # noqa: S101
+    assert runner.state.given_clues == [  # noqa: S101
         ClassicGivenClue(word="a", card_amount=2, team=ClassicTeam.BLUE),
     ]
-    assert runner.state.given_guesses == [
+    assert runner.state.given_guesses == [  # noqa: S101
         ClassicGivenGuess(for_clue=runner.state.given_clues[0], guessed_card=board_10[0]),
         ClassicGivenGuess(for_clue=runner.state.given_clues[0], guessed_card=board_10[1]),
     ]
 
 
-def test_operative_quit_ends_game(board_10: ClassicBoard):
+def test_operative_quit_ends_game(board_10: ClassicBoard):  # noqa: ANN201, D103
     all_turns = [
         DictatedTurn(clue=Clue(word="A", card_amount=2), guesses=[0, 1, QUIT_GAME]),
     ]
     runner = run_game(board=board_10, all_turns=all_turns)
 
-    assert runner.winner == Winner(team=ClassicTeam.RED, reason=WinningReason.OPPONENT_QUIT)
-    assert runner.state.given_clues == [
+    assert runner.winner == Winner(team=ClassicTeam.RED, reason=WinningReason.OPPONENT_QUIT)  # noqa: S101
+    assert runner.state.given_clues == [  # noqa: S101
         ClassicGivenClue(word="a", card_amount=2, team=ClassicTeam.BLUE),
     ]
-    assert runner.state.given_guesses == [
+    assert runner.state.given_guesses == [  # noqa: S101
         ClassicGivenGuess(for_clue=runner.state.given_clues[0], guessed_card=board_10[0]),
         ClassicGivenGuess(for_clue=runner.state.given_clues[0], guessed_card=board_10[1]),
     ]

@@ -1,4 +1,4 @@
-import logging
+import logging  # noqa: D100
 
 import pytest
 
@@ -12,56 +12,56 @@ from tests.classic.utils import constants
 log = logging.getLogger(__name__)
 
 
-def test_get_board_at_integer_index_returns_card(board_10: ClassicBoard):
+def test_get_board_at_integer_index_returns_card(board_10: ClassicBoard):  # noqa: ANN201, D103
     card = board_10[0]
-    assert card.word == "Card 0"
+    assert card.word == "Card 0"  # noqa: S101
 
 
-def test_get_board_at_negative_index_raises_error(board_10: ClassicBoard):
+def test_get_board_at_negative_index_raises_error(board_10: ClassicBoard):  # noqa: ANN201, D103
     with pytest.raises(IndexError):
         _ = board_10[-1]
 
 
-def test_get_board_at_upper_bound_index_raises_error(board_10: ClassicBoard):
+def test_get_board_at_upper_bound_index_raises_error(board_10: ClassicBoard):  # noqa: ANN201, D103
     with pytest.raises(IndexError):
         _ = board_10[10]
 
 
-def test_get_board_at_existing_word_index_returns_card(board_10: ClassicBoard):
+def test_get_board_at_existing_word_index_returns_card(board_10: ClassicBoard):  # noqa: ANN201, D103
     card = board_10["Card 0"]
-    assert card.word == "Card 0"
+    assert card.word == "Card 0"  # noqa: S101
 
 
-def test_get_board_at_non_existing_word_raises_error(board_10: ClassicBoard):
+def test_get_board_at_non_existing_word_raises_error(board_10: ClassicBoard):  # noqa: ANN201, D103
     with pytest.raises(CardNotFoundError):
         _ = board_10["foo"]
 
 
-def test_get_board_at_float_index_raises_error(board_10: ClassicBoard):
+def test_get_board_at_float_index_raises_error(board_10: ClassicBoard):  # noqa: ANN201, D103
     with pytest.raises(IndexError):
-        _ = board_10[1.1]  # type: ignore
+        _ = board_10[1.1]  # type: ignore  # noqa: PGH003
 
 
-def test_two_integer_factors():
+def test_two_integer_factors():  # noqa: ANN201, D103
     x, y = two_integer_factors(25)
-    assert x == 5
-    assert y == 5
+    assert x == 5  # noqa: PLR2004, S101
+    assert y == 5  # noqa: PLR2004, S101
 
     x, y = two_integer_factors(30)
-    assert x == 6
-    assert y == 5
+    assert x == 6  # noqa: PLR2004, S101
+    assert y == 5  # noqa: PLR2004, S101
 
     x, y = two_integer_factors(17)
-    assert x == 17
-    assert y == 1
+    assert x == 17  # noqa: PLR2004, S101
+    assert y == 1  # noqa: S101
 
 
-def test_str_is_printable_string(board_10: ClassicBoard, board_25: ClassicBoard):
-    assert str(board_10) == board_10.printable_string
+def test_str_is_printable_string(board_10: ClassicBoard, board_25: ClassicBoard):  # noqa: ANN201, D103
+    assert str(board_10) == board_10.printable_string  # noqa: S101
     log.info("")
     log.info(board_10)
 
-    assert str(board_25) == board_25.printable_string
+    assert str(board_25) == board_25.printable_string  # noqa: S101
     log.info("")
     log.info(board_25)
 
@@ -76,13 +76,13 @@ def test_str_is_printable_string(board_10: ClassicBoard, board_25: ClassicBoard)
         SupportedLanguage.HEBREW,
     ],
 )
-def test_basic_board_build(language: str):
+def test_basic_board_build(language: str):  # noqa: ANN201, D103
     vocabulary = get_vocabulary(language=language)
     board = ClassicBoard.from_vocabulary(vocabulary=vocabulary)
     _validate_standard_board(board)
 
 
-def test_build_board_with_params():
+def test_build_board_with_params():  # noqa: ANN201, D103
     vocabulary = get_vocabulary(language=SupportedLanguage.ENGLISH)
     board = ClassicBoard.from_vocabulary(
         vocabulary=vocabulary,
@@ -91,18 +91,18 @@ def test_build_board_with_params():
         first_team=ClassicTeam.RED,
         seed=42,
     )
-    assert len(board.cards) == 17
-    assert len(board.revealed_cards) == 0
-    assert len(board.red_cards) == 6
-    assert len(board.blue_cards) == 5
-    assert len(board.neutral_cards) == 4
-    assert len(board.assassin_cards) == 2
+    assert len(board.cards) == 17  # noqa: PLR2004, S101
+    assert len(board.revealed_cards) == 0  # noqa: S101
+    assert len(board.red_cards) == 6  # noqa: PLR2004, S101
+    assert len(board.blue_cards) == 5  # noqa: PLR2004, S101
+    assert len(board.neutral_cards) == 4  # noqa: PLR2004, S101
+    assert len(board.assassin_cards) == 2  # noqa: PLR2004, S101
 
 
-def _validate_standard_board(board: ClassicBoard):
-    assert len(board.cards) == 25
-    assert len(board.revealed_cards) == 0
-    assert len(board.red_cards) >= 8
-    assert len(board.blue_cards) >= 8
-    assert len(board.neutral_cards) == 7
-    assert len(board.assassin_cards) == 1
+def _validate_standard_board(board: ClassicBoard):  # noqa: ANN202
+    assert len(board.cards) == 25  # noqa: PLR2004, S101
+    assert len(board.revealed_cards) == 0  # noqa: S101
+    assert len(board.red_cards) >= 8  # noqa: PLR2004, S101
+    assert len(board.blue_cards) >= 8  # noqa: PLR2004, S101
+    assert len(board.neutral_cards) == 7  # noqa: PLR2004, S101
+    assert len(board.assassin_cards) == 1  # noqa: S101

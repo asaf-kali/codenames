@@ -1,4 +1,4 @@
-from __future__ import annotations
+from __future__ import annotations  # noqa: D100
 
 import logging
 import random
@@ -14,31 +14,30 @@ from codenames.utils.vocabulary.languages import get_vocabulary
 log = logging.getLogger(__name__)
 
 
-class ClassicBoard(Board[ClassicColor]):
-
+class ClassicBoard(Board[ClassicColor]):  # noqa: D101
     @property
-    def red_cards(self) -> ClassicCards:
+    def red_cards(self) -> ClassicCards:  # noqa: D102
         return self.cards_for_color(ClassicColor.RED)
 
     @property
-    def blue_cards(self) -> ClassicCards:
+    def blue_cards(self) -> ClassicCards:  # noqa: D102
         return self.cards_for_color(ClassicColor.BLUE)
 
     @property
-    def neutral_cards(self) -> ClassicCards:
+    def neutral_cards(self) -> ClassicCards:  # noqa: D102
         return self.cards_for_color(ClassicColor.NEUTRAL)
 
     @property
-    def assassin_cards(self) -> ClassicCards:
+    def assassin_cards(self) -> ClassicCards:  # noqa: D102
         return self.cards_for_color(ClassicColor.ASSASSIN)
 
     @classmethod
-    def from_language(cls, language: str) -> Self:
+    def from_language(cls, language: str) -> Self:  # noqa: D102
         vocabulary = get_vocabulary(language=language)
         return cls.from_vocabulary(vocabulary=vocabulary)
 
     @classmethod
-    def from_vocabulary(
+    def from_vocabulary(  # noqa: D102
         cls,
         vocabulary: Vocabulary,
         board_size: int = 25,
@@ -49,7 +48,7 @@ class ClassicBoard(Board[ClassicColor]):
         if seed:
             random.seed(seed)
 
-        first_team = first_team or random.choice(list(ClassicTeam))  # type: ignore[assignment]
+        first_team = first_team or random.choice(list(ClassicTeam))  # type: ignore[assignment]  # noqa: S311
         red_amount = blue_amount = board_size // 3
         if first_team == ClassicTeam.RED:
             red_amount += 1

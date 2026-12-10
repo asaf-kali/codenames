@@ -1,27 +1,27 @@
-from __future__ import annotations
+from __future__ import annotations  # noqa: D100
 
 from pydantic import BaseModel, ConfigDict
 
 from codenames.generic.state import TeamScore
 
 
-class Score(BaseModel):
+class Score(BaseModel):  # noqa: D101
     main: TeamScore
 
     @staticmethod
-    def new(green: int) -> Score:
+    def new(green: int) -> Score:  # noqa: D102
         return Score(main=TeamScore.new(green))
 
-    def add_point(self) -> bool:
+    def add_point(self) -> bool:  # noqa: D102
         self.main.revealed += 1
         return self.target_reached
 
     @property
-    def target_reached(self) -> bool:
+    def target_reached(self) -> bool:  # noqa: D102
         return self.main.revealed == self.main.total
 
 
-class GameResult(BaseModel):
+class GameResult(BaseModel):  # noqa: D101
     model_config = ConfigDict(frozen=True)
     win: bool
     reason: str

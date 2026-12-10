@@ -1,9 +1,9 @@
-from codenames.classic.board import ClassicBoard
+from codenames.classic.board import ClassicBoard  # noqa: D100
 from codenames.classic.color import ClassicColor
 from codenames.classic.types import ClassicCard
 
 
-def board_10() -> ClassicBoard:
+def board_10() -> ClassicBoard:  # noqa: D103
     return ClassicBoard(
         language="english",
         cards=[
@@ -21,7 +21,7 @@ def board_10() -> ClassicBoard:
     )
 
 
-def board_25() -> ClassicBoard:
+def board_25() -> ClassicBoard:  # noqa: D103
     return ClassicBoard(
         language="english",
         cards=[
@@ -54,7 +54,7 @@ def board_25() -> ClassicBoard:
     )
 
 
-def hebrew_board() -> ClassicBoard:
+def hebrew_board() -> ClassicBoard:  # noqa: D103
     return ClassicBoard(
         language="hebrew",
         cards=[

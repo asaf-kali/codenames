@@ -1,9 +1,9 @@
-import logging
+import logging  # noqa: D100
 import sys
 from logging.config import dictConfig
 
 
-def configure_logging():
+def configure_logging():  # noqa: ANN201, D103
     config = {
         "version": 1,
         "level": logging.WARNING,

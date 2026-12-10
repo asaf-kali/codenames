@@ -1,10 +1,10 @@
-from codenames.duet.board import DuetBoard
+from codenames.duet.board import DuetBoard  # noqa: D100
 from codenames.duet.card import DuetColor
 from codenames.duet.types import DuetCard
 from codenames.utils.vocabulary.languages import get_vocabulary
 
 
-def board_10() -> DuetBoard:
+def board_10() -> DuetBoard:  # noqa: D103
     return DuetBoard(
         language="english",
         cards=[
@@ -22,7 +22,7 @@ def board_10() -> DuetBoard:
     )
 
 
-def board_10_dual() -> DuetBoard:
+def board_10_dual() -> DuetBoard:  # noqa: D103
     return DuetBoard(
         language="english",
         cards=[
@@ -40,7 +40,7 @@ def board_10_dual() -> DuetBoard:
     )
 
 
-def board_25() -> DuetBoard:
+def board_25() -> DuetBoard:  # noqa: D103
     return DuetBoard(
         language="english",
         cards=[
@@ -73,6 +73,6 @@ def board_25() -> DuetBoard:
     )
 
 
-def english_board() -> DuetBoard:
+def english_board() -> DuetBoard:  # noqa: D103
     vocabulary = get_vocabulary("english")
     return DuetBoard.from_vocabulary(vocabulary, seed=0)

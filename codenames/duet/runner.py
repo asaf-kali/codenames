@@ -1,15 +1,15 @@
-from __future__ import annotations
+from __future__ import annotations  # noqa: D100
 
 import logging
 from dataclasses import dataclass
-from typing import Iterator
+from typing import Iterator  # noqa: UP035
 
-from codenames.duet.board import DuetBoard
-from codenames.duet.player import DuetPlayer
-from codenames.duet.score import GameResult
+from codenames.duet.board import DuetBoard  # noqa: TC001
+from codenames.duet.player import DuetPlayer  # noqa: TC001
+from codenames.duet.score import GameResult  # noqa: TC001
 from codenames.duet.state import DuetGameState, DuetSide
 from codenames.generic.exceptions import InvalidGuess
-from codenames.generic.move import GivenGuess
+from codenames.generic.move import GivenGuess  # noqa: TC001
 from codenames.generic.player import Operative, PlayerRole, Spymaster
 from codenames.generic.runner import (
     SEPARATOR,
@@ -23,49 +23,49 @@ log = logging.getLogger(__name__)
 
 
 @dataclass
-class DuetGamePlayers:
+class DuetGamePlayers:  # noqa: D101
     player_a: DuetPlayer
     player_b: DuetPlayer
 
     @property
-    def team_a(self) -> TeamPlayers:
+    def team_a(self) -> TeamPlayers:  # noqa: D102
         return TeamPlayers(spymaster=self.player_a, operative=self.player_b)
 
     @property
-    def team_b(self) -> TeamPlayers:
+    def team_b(self) -> TeamPlayers:  # noqa: D102
         return TeamPlayers(spymaster=self.player_b, operative=self.player_a)
 
-    def __iter__(self) -> Iterator[DuetPlayer]:
+    def __iter__(self) -> Iterator[DuetPlayer]:  # noqa: D105
         return iter([self.player_a, self.player_b])
 
 
-class DuetGameRunner:
-    def __init__(self, players: DuetGamePlayers, state: DuetGameState | None = None, board: DuetBoard | None = None):
+class DuetGameRunner:  # noqa: D101
+    def __init__(self, players: DuetGamePlayers, state: DuetGameState | None = None, board: DuetBoard | None = None):  # noqa: ANN204, D107
         self.players = players
         if (not state and not board) or (state and board):
-            raise ValueError("Exactly one of state or board must be provided.")
+            raise ValueError("Exactly one of state or board must be provided.")  # noqa: EM101, TRY003
         self.state = state or DuetGameState.from_board(board=board)  # type: ignore[arg-type]
         self.clue_given_subscribers: list[ClueGivenSubscriber] = []
         self.guess_given_subscribers: list[GuessGivenSubscriber] = []
 
     @property
-    def current_team(self) -> TeamPlayers:
+    def current_team(self) -> TeamPlayers:  # noqa: D102
         if self.state.current_playing_side == DuetSide.SIDE_A:
             return self.players.team_a
         return self.players.team_b
 
     @property
-    def current_role(self) -> PlayerRole:
+    def current_role(self) -> PlayerRole:  # noqa: D102
         return self.state.current_side_state.current_player_role
 
-    def run_game(self) -> GameResult:
+    def run_game(self) -> GameResult:  # noqa: D102
         self._notify_game_starts()
         result = self._run_rounds()
         suffix = "win!" if result.win else "lose!"
-        log.info(f"{SEPARATOR}{result.reason}, you {suffix}")
+        log.info(f"{SEPARATOR}{result.reason}, you {suffix}")  # noqa: G004
         return result
 
-    def _notify_game_starts(self):
+    def _notify_game_starts(self):  # noqa: ANN202
         self.players.player_a.on_game_start(board=self.state.side_a.board)
         self.players.player_a.on_game_start(board=self.state.side_b.board.censored)
         self.players.player_b.on_game_start(board=self.state.side_b.board)
@@ -74,11 +74,11 @@ class DuetGameRunner:
     def _run_rounds(self) -> GameResult:
         while not self.state.is_game_over:
             self._run_side_turn()
-        return self.state.game_result  # type: ignore
+        return self.state.game_result  # type: ignore  # noqa: PGH003
 
-    def _run_side_turn(self):
+    def _run_side_turn(self):  # noqa: ANN202
         side_turn = self.state.current_playing_side
-        log.info(f"{SEPARATOR}{wrap(side_turn)} turn.")
+        log.info(f"{SEPARATOR}{wrap(side_turn)} turn.")  # noqa: G004
         team = self.current_team
         if not self.state.is_sudden_death:
             self._get_clue_from(spymaster=team.spymaster)
@@ -88,7 +88,7 @@ class DuetGameRunner:
             if self.state.is_sudden_death:
                 break
 
-    def _get_clue_from(self, spymaster: Spymaster):
+    def _get_clue_from(self, spymaster: Spymaster):  # noqa: ANN202
         state, dual_state = self.state.current_side_state, self.state.current_dual_state
         spymaster_state = state.get_spymaster_state(dual_state=dual_state)
         clue = spymaster.give_clue(game_state=spymaster_state)
@@ -100,7 +100,7 @@ class DuetGameRunner:
         for player in self.players:
             player.on_clue_given(given_clue=given_clue)
 
-    def _get_guess_from(self, operative: Operative):
+    def _get_guess_from(self, operative: Operative):  # noqa: ANN202
         given_guess = self._get_guess_until_valid(operative)
         if given_guess is None:
             return

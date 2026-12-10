@@ -1,4 +1,4 @@
-from __future__ import annotations
+from __future__ import annotations  # noqa: D100
 
 import logging
 import random
@@ -12,35 +12,34 @@ from codenames.utils.builder import extract_random_subset
 log = logging.getLogger(__name__)
 
 
-class DuetBoard(Board[DuetColor]):
-
+class DuetBoard(Board[DuetColor]):  # noqa: D101
     @classmethod
-    def cast(cls, board: Board[DuetColor]) -> Self:
+    def cast(cls, board: Board[DuetColor]) -> Self:  # noqa: D102
         return cls(language=board.language, cards=board.cards)
 
     @property
-    def is_clean(self) -> bool:
+    def is_clean(self) -> bool:  # noqa: D102
         base = super().is_clean
         return base and not self.irrelevant_cards
 
     @property
-    def green_cards(self) -> DuetCards:
+    def green_cards(self) -> DuetCards:  # noqa: D102
         return self.cards_for_color(DuetColor.GREEN)
 
     @property
-    def neutral_cards(self) -> DuetCards:
+    def neutral_cards(self) -> DuetCards:  # noqa: D102
         return self.cards_for_color(DuetColor.NEUTRAL)
 
     @property
-    def assassin_cards(self) -> DuetCards:
+    def assassin_cards(self) -> DuetCards:  # noqa: D102
         return self.cards_for_color(DuetColor.ASSASSIN)
 
     @property
-    def irrelevant_cards(self) -> DuetCards:
+    def irrelevant_cards(self) -> DuetCards:  # noqa: D102
         return self.cards_for_color(DuetColor.IRRELEVANT)
 
     @classmethod
-    def from_vocabulary(
+    def from_vocabulary(  # noqa: D102
         cls,
         vocabulary: Vocabulary,
         board_size: int = 25,
@@ -65,7 +64,7 @@ class DuetBoard(Board[DuetColor]):
         return cls(language=vocabulary.language, cards=all_cards)
 
     @classmethod
-    def dual_board(cls, board: DuetBoard, overlap_ratio: float = 3, seed: int | None = None) -> Self:
+    def dual_board(cls, board: DuetBoard, overlap_ratio: float = 3, seed: int | None = None) -> Self:  # noqa: D102
         if seed:
             random.seed(seed)
         # Given board analysis
@@ -86,9 +85,9 @@ class DuetBoard(Board[DuetColor]):
         unique_green_indices = set(random.sample(non_green_indices, remaining_green_count))
         dst_non_green_indices = set(cards_range) - set(unique_green_indices) - set(common_green_indices)
         #  3. Fill up the rest of the places with the non-green colors.
-        assert len(dst_non_green_indices) == len(non_green_colors)
+        assert len(dst_non_green_indices) == len(non_green_colors)  # noqa: S101
         random.shuffle(non_green_colors)
-        for i, color in zip(dst_non_green_indices, non_green_colors):
-            dual_colors[i] = color  # type: ignore
-        dual_cards = [DuetCard(word=card.word, color=color) for card, color in zip(board.cards, dual_colors)]
+        for i, color in zip(dst_non_green_indices, non_green_colors):  # noqa: B905
+            dual_colors[i] = color  # type: ignore  # noqa: PGH003
+        dual_cards = [DuetCard(word=card.word, color=color) for card, color in zip(board.cards, dual_colors)]  # noqa: B905
         return cls(language=board.language, cards=dual_cards)

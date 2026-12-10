@@ -1,4 +1,4 @@
-ENGLISH_WORDS = list(
+ENGLISH_WORDS = list(  # noqa: D100
     {
         "able",
         "abortion",

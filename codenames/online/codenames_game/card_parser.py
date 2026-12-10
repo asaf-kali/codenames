@@ -1,4 +1,4 @@
-import logging
+import logging  # noqa: D100
 from dataclasses import dataclass
 
 from selenium.webdriver.common.by import By
@@ -19,7 +19,7 @@ CSS_CLASS_TO_CLASSIC_COLOR = {
 
 
 @dataclass
-class ParseResult:
+class ParseResult:  # noqa: D101
     card: ClassicCard
     index: int
 
@@ -31,21 +31,21 @@ def _parse_card(card_container: WebElement) -> ParseResult:
     revealed = _is_card_revealed(card_container=card_container)
     index = _parse_card_index(card_container=card_container)
     card = ClassicCard(word=word, color=card_color, revealed=revealed)
-    log.debug(f"Parsed card {index}: {card}")
+    log.debug(f"Parsed card {index}: {card}")  # noqa: G004
     return ParseResult(card=card, index=index)
 
 
 def _parse_card_index(card_container: WebElement) -> int:
-    return int(card_container.get_attribute("tabindex"))  # type: ignore
+    return int(card_container.get_attribute("tabindex"))  # type: ignore  # noqa: PGH003
 
 
 def _parse_card_word(card_element: WebElement) -> str:
     card_word = card_element.text.strip().lower()
-    return card_word
+    return card_word  # noqa: RET504
 
 
 def _parse_card_color(card_element: WebElement) -> ClassicColor:
-    element_classes = card_element.get_attribute("class").split(" ")  # type: ignore
+    element_classes = card_element.get_attribute("class").split(" ")  # type: ignore  # noqa: PGH003
     for css_class, classic_color in CSS_CLASS_TO_CLASSIC_COLOR.items():
         if css_class.lower() in element_classes:
             return classic_color

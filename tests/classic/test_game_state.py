@@ -1,4 +1,4 @@
-import json
+import json  # noqa: D100
 
 import pytest
 
@@ -15,81 +15,81 @@ from codenames.utils.vocabulary.languages import SupportedLanguage
 from tests.utils.moves import ClueMove, GuessMove, Move, PassMove, get_moves
 
 
-def test_game_state_flow(board_10: ClassicBoard):
+def test_game_state_flow(board_10: ClassicBoard):  # noqa: ANN201, D103, PLR0915
     game_state = ClassicGameState.from_board(board=board_10)
-    assert game_state.current_team == ClassicTeam.BLUE
-    assert game_state.current_player_role == PlayerRole.SPYMASTER
-    assert _get_moves(game_state) == []
+    assert game_state.current_team == ClassicTeam.BLUE  # noqa: S101
+    assert game_state.current_player_role == PlayerRole.SPYMASTER  # noqa: S101
+    assert _get_moves(game_state) == []  # noqa: S101
 
     # Round 1 - blue team
     game_state.process_clue(Clue(word="Clue 1", card_amount=2))
-    assert game_state.current_team == ClassicTeam.BLUE
-    assert game_state.current_player_role == PlayerRole.OPERATIVE
-    assert game_state.left_guesses == 3
-    assert len(_get_moves(game_state)) == 1
+    assert game_state.current_team == ClassicTeam.BLUE  # noqa: S101
+    assert game_state.current_player_role == PlayerRole.OPERATIVE  # noqa: S101
+    assert game_state.left_guesses == 3  # noqa: PLR2004, S101
+    assert len(_get_moves(game_state)) == 1  # noqa: S101
 
     game_state.process_guess(Guess(card_index=0))  # Blue - Correct
-    assert game_state.current_team == ClassicTeam.BLUE
-    assert game_state.current_player_role == PlayerRole.OPERATIVE
-    assert game_state.left_guesses == 2
-    assert len(_get_moves(game_state)) == 2
+    assert game_state.current_team == ClassicTeam.BLUE  # noqa: S101
+    assert game_state.current_player_role == PlayerRole.OPERATIVE  # noqa: S101
+    assert game_state.left_guesses == 2  # noqa: PLR2004, S101
+    assert len(_get_moves(game_state)) == 2  # noqa: PLR2004, S101
 
     game_state.process_guess(Guess(card_index=1))  # Blue - Correct
-    assert game_state.current_team == ClassicTeam.BLUE
-    assert game_state.current_player_role == PlayerRole.OPERATIVE
-    assert game_state.left_guesses == 1
-    assert len(_get_moves(game_state)) == 3
+    assert game_state.current_team == ClassicTeam.BLUE  # noqa: S101
+    assert game_state.current_player_role == PlayerRole.OPERATIVE  # noqa: S101
+    assert game_state.left_guesses == 1  # noqa: S101
+    assert len(_get_moves(game_state)) == 3  # noqa: PLR2004, S101
 
     with pytest.raises(InvalidGuess):  # Card already guessed
         game_state.process_guess(Guess(card_index=1))
 
     game_state.process_guess(Guess(card_index=PASS_GUESS))  # Pass
-    assert game_state.current_team == ClassicTeam.RED
-    assert game_state.current_player_role == PlayerRole.SPYMASTER
-    assert game_state.left_guesses == 0
-    assert len(_get_moves(game_state)) == 4
+    assert game_state.current_team == ClassicTeam.RED  # noqa: S101
+    assert game_state.current_player_role == PlayerRole.SPYMASTER  # noqa: S101
+    assert game_state.left_guesses == 0  # noqa: S101
+    assert len(_get_moves(game_state)) == 4  # noqa: PLR2004, S101
 
     # Round 2 - red team
     game_state.process_clue(Clue(word="Clue 2", card_amount=1))
-    assert game_state.current_team == ClassicTeam.RED
-    assert game_state.current_player_role == PlayerRole.OPERATIVE
-    assert game_state.left_guesses == 2
-    assert len(_get_moves(game_state)) == 5
+    assert game_state.current_team == ClassicTeam.RED  # noqa: S101
+    assert game_state.current_player_role == PlayerRole.OPERATIVE  # noqa: S101
+    assert game_state.left_guesses == 2  # noqa: PLR2004, S101
+    assert len(_get_moves(game_state)) == 5  # noqa: PLR2004, S101
 
     game_state.process_guess(Guess(card_index=4))  # Red - Correct
-    assert game_state.current_team == ClassicTeam.RED
-    assert game_state.current_player_role == PlayerRole.OPERATIVE
-    assert game_state.left_guesses == 1
-    assert len(_get_moves(game_state)) == 6
+    assert game_state.current_team == ClassicTeam.RED  # noqa: S101
+    assert game_state.current_player_role == PlayerRole.OPERATIVE  # noqa: S101
+    assert game_state.left_guesses == 1  # noqa: S101
+    assert len(_get_moves(game_state)) == 6  # noqa: PLR2004, S101
 
     game_state.process_guess(Guess(card_index=5))  # Red - Correct
-    assert game_state.current_team == ClassicTeam.BLUE
-    assert game_state.current_player_role == PlayerRole.SPYMASTER
-    assert game_state.left_guesses == 0
-    assert len(_get_moves(game_state)) == 7
+    assert game_state.current_team == ClassicTeam.BLUE  # noqa: S101
+    assert game_state.current_player_role == PlayerRole.SPYMASTER  # noqa: S101
+    assert game_state.left_guesses == 0  # noqa: S101
+    assert len(_get_moves(game_state)) == 7  # noqa: PLR2004, S101
 
     with pytest.raises(InvalidTurn):  # It's not the operative's turn
         game_state.process_guess(Guess(card_index=8))
 
     # Round 3 - blue team
     game_state.process_clue(Clue(word="Clue 3", card_amount=2))
-    assert game_state.current_team == ClassicTeam.BLUE
-    assert game_state.current_player_role == PlayerRole.OPERATIVE
-    assert game_state.left_guesses == 3
-    assert len(_get_moves(game_state)) == 8
+    assert game_state.current_team == ClassicTeam.BLUE  # noqa: S101
+    assert game_state.current_player_role == PlayerRole.OPERATIVE  # noqa: S101
+    assert game_state.left_guesses == 3  # noqa: PLR2004, S101
+    assert len(_get_moves(game_state)) == 8  # noqa: PLR2004, S101
 
     game_state.process_guess(Guess(card_index=PASS_GUESS))
-    assert game_state.current_team == ClassicTeam.RED
-    assert game_state.current_player_role == PlayerRole.SPYMASTER
-    assert game_state.left_guesses == 0
-    assert len(_get_moves(game_state)) == 9
+    assert game_state.current_team == ClassicTeam.RED  # noqa: S101
+    assert game_state.current_player_role == PlayerRole.SPYMASTER  # noqa: S101
+    assert game_state.left_guesses == 0  # noqa: S101
+    assert len(_get_moves(game_state)) == 9  # noqa: PLR2004, S101
 
     # Round 4 - red team
     game_state.process_clue(Clue(word="Clue 4", card_amount=2))
-    assert len(_get_moves(game_state)) == 10
+    assert len(_get_moves(game_state)) == 10  # noqa: PLR2004, S101
     game_state.process_guess(Guess(card_index=9))  # Black - Game over
-    assert len(_get_moves(game_state)) == 11
-    assert game_state.winner == Winner(team=ClassicTeam.BLUE, reason=WinningReason.OPPONENT_HIT_ASSASSIN)
+    assert len(_get_moves(game_state)) == 11  # noqa: PLR2004, S101
+    assert game_state.winner == Winner(team=ClassicTeam.BLUE, reason=WinningReason.OPPONENT_HIT_ASSASSIN)  # noqa: S101
 
     with pytest.raises(InvalidTurn):  # Game is over
         game_state.process_clue(Clue(word="E", card_amount=1))
@@ -134,11 +134,11 @@ def test_game_state_flow(board_10: ClassicBoard):
             ),
         ),
     ]
-    assert _get_moves(game_state) == expected_moves
-    assert _get_moves(game_state.operative_state) == expected_moves
+    assert _get_moves(game_state) == expected_moves  # noqa: S101
+    assert _get_moves(game_state.operative_state) == expected_moves  # noqa: S101
 
 
-def test_game_state_json_serialization_and_load(board_10: ClassicBoard):
+def test_game_state_json_serialization_and_load(board_10: ClassicBoard):  # noqa: ANN201, D103
     game_state = ClassicGameState.from_board(board=board_10)
     game_state.process_clue(Clue(word="A", card_amount=2))
     game_state.process_guess(Guess(card_index=0))
@@ -147,8 +147,8 @@ def test_game_state_json_serialization_and_load(board_10: ClassicBoard):
     game_state_json = game_state.model_dump_json()
     game_state_dict = json.loads(game_state_json)
     game_state_from_json = ClassicGameState.model_validate(game_state_dict)
-    assert game_state_from_json == game_state
-    assert game_state_dict == game_state.model_dump()
+    assert game_state_from_json == game_state  # noqa: S101
+    assert game_state_dict == game_state.model_dump()  # noqa: S101
 
 
 def _get_moves(state: ClassicPlayerState) -> list[Move]:
@@ -159,6 +159,6 @@ def _get_moves(state: ClassicPlayerState) -> list[Move]:
     )
 
 
-def test_game_state_from_language():
+def test_game_state_from_language():  # noqa: ANN201, D103
     game_state = ClassicGameState.from_language(language=SupportedLanguage.ENGLISH)
-    assert len(game_state.board.cards) == 25
+    assert len(game_state.board.cards) == 25  # noqa: PLR2004, S101

@@ -1,4 +1,4 @@
-from typing import Iterable, Optional
+from typing import Iterable, Optional  # noqa: D100, UP035
 from unittest.mock import Mock
 
 from codenames.duet.board import DuetBoard
@@ -22,14 +22,14 @@ Turns = list[DictatedTurn]
 TurnsBySide = dict[DuetSide, Turns]
 
 
-def run_duet_game(
+def run_duet_game(  # noqa: D103, PLR0913
     all_turns: list[DictatedTurn],
     state: DuetGameState | None = None,
     board: DuetBoard | None = None,
-    clue_given_sub: Optional[ClueGivenSubscriber] = None,
-    guess_given_sub: Optional[GuessGivenSubscriber] = None,
-    on_clue_given_mock: Optional[Mock] = None,
-    on_guess_given_mock: Optional[Mock] = None,
+    clue_given_sub: Optional[ClueGivenSubscriber] = None,  # noqa: UP007
+    guess_given_sub: Optional[GuessGivenSubscriber] = None,  # noqa: UP007
+    on_clue_given_mock: Optional[Mock] = None,  # noqa: UP007
+    on_guess_given_mock: Optional[Mock] = None,  # noqa: UP007
 ) -> DuetGameRunner:
     players = build_players_from_turns(all_turns=all_turns)
     runner = DuetGameRunner(players=players, state=state, board=board)
@@ -39,14 +39,14 @@ def run_duet_game(
         runner.guess_given_subscribers.append(guess_given_sub)
     for player in players:
         if on_clue_given_mock:
-            player.on_clue_given = on_clue_given_mock  # type: ignore
+            player.on_clue_given = on_clue_given_mock  # type: ignore  # noqa: PGH003
         if on_guess_given_mock:
-            player.on_guess_given = on_guess_given_mock  # type: ignore
+            player.on_guess_given = on_guess_given_mock  # type: ignore  # noqa: PGH003
     runner.run_game()
     return runner
 
 
-def build_players_from_turns(all_turns: Iterable[DictatedTurn]) -> DuetGamePlayers:
+def build_players_from_turns(all_turns: Iterable[DictatedTurn]) -> DuetGamePlayers:  # noqa: D103
     turns_by_side: TurnsBySide = {DuetSide.SIDE_A: [], DuetSide.SIDE_B: []}
     current_side = DuetSide.SIDE_A
     for turn in all_turns:
@@ -55,7 +55,7 @@ def build_players_from_turns(all_turns: Iterable[DictatedTurn]) -> DuetGamePlaye
     return build_players(turns_by_side=turns_by_side)
 
 
-def build_players(turns_by_side: TurnsBySide) -> DuetGamePlayers:
+def build_players(turns_by_side: TurnsBySide) -> DuetGamePlayers:  # noqa: D103
     clues = {DuetSide.SIDE_A: [], DuetSide.SIDE_B: []}  # type: ignore[var-annotated]
     guesses = {DuetSide.SIDE_A: [], DuetSide.SIDE_B: []}  # type: ignore[var-annotated]
     for side, turns in turns_by_side.items():
@@ -68,7 +68,7 @@ def build_players(turns_by_side: TurnsBySide) -> DuetGamePlayers:
     return DuetGamePlayers(player_a=player_a, player_b=player_b)
 
 
-def build_side(team: DuetTeam, turns: Iterable[DictatedTurn]) -> TeamPlayers:
+def build_side(team: DuetTeam, turns: Iterable[DictatedTurn]) -> TeamPlayers:  # noqa: D103
     clues = [turn.clue for turn in turns]
     guesses = [Guess(card_index=index) for turn in turns for index in turn.guesses]
     spymaster = DuetDictatedSpymaster(clues=clues, team=team)

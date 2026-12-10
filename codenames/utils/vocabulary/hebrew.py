@@ -1,4 +1,4 @@
-HEBREW_WORDS = list(
+HEBREW_WORDS = list(  # noqa: D100
     {
         "אביב",
         "אגרטל",
@@ -131,7 +131,7 @@ HEBREW_WORDS = list(
         "חשמל",
         "טוב",
         "טורניר",
-        "טייס",
+        "טייס",  # noqa: RUF001
         "טיפול",
         "טלוויזיה",
         "טען",

@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass  # noqa: D100
 
 from codenames.generic.move import GivenClue, GivenGuess
 from codenames.generic.player import PlayerRole
@@ -6,40 +6,40 @@ from codenames.generic.team import Team
 
 
 @dataclass
-class Move:
+class Move:  # noqa: D101
     @property
-    def team_color(self) -> Team:
+    def team_color(self) -> Team:  # noqa: D102
         raise NotImplementedError
 
 
 @dataclass
-class ClueMove(Move):
+class ClueMove(Move):  # noqa: D101
     given_clue: GivenClue
 
     @property
-    def team_color(self) -> Team:
+    def team_color(self) -> Team:  # noqa: D102
         return self.given_clue.team
 
 
 @dataclass
-class GuessMove(Move):
+class GuessMove(Move):  # noqa: D101
     given_guess: GivenGuess
 
     @property
-    def team_color(self) -> Team:
+    def team_color(self) -> Team:  # noqa: D102
         return self.given_guess.team
 
 
 @dataclass
-class PassMove(Move):
+class PassMove(Move):  # noqa: D101
     team: Team
 
     @property
-    def team_color(self) -> Team:
+    def team_color(self) -> Team:  # noqa: D102
         return self.team
 
 
-def get_moves(given_clues: list[GivenClue], given_guesses: list[GivenGuess], current_turn: PlayerRole) -> list[Move]:
+def get_moves(given_clues: list[GivenClue], given_guesses: list[GivenGuess], current_turn: PlayerRole) -> list[Move]:  # noqa: D103
     guesses_by_clues = get_guesses_by_clues(given_clues=given_clues, given_guesses=given_guesses)
     moves: list[Move] = []
     for clue, guesses in guesses_by_clues.items():
@@ -65,7 +65,7 @@ def get_moves(given_clues: list[GivenClue], given_guesses: list[GivenGuess], cur
     return moves
 
 
-def get_guesses_by_clues(
+def get_guesses_by_clues(  # noqa: D103
     given_clues: list[GivenClue],
     given_guesses: list[GivenGuess],
 ) -> dict[GivenClue, list[GivenGuess]]:
