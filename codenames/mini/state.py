@@ -9,7 +9,7 @@ from codenames.generic.player import PlayerRole
 log = logging.getLogger(__name__)
 
 
-class MiniGameState(DuetSideState):  # type: ignore[override, unused-ignore]
+class MiniGameState(DuetSideState):  # type: ignore[override]
     timer_tokens: int = 5
     allowed_mistakes: int = 4
 
