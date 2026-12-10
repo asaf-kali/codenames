@@ -7,7 +7,7 @@ runs:
       uses: astral-sh/setup-uv@v6
       with:
         enable-cache: true
-        python-version: "3.12"
+        python-version: "3.13"
     - name: Set up just
       uses: extractions/setup-just@v3
     - name: Install dependencies
