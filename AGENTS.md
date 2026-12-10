@@ -36,8 +36,6 @@ When writing or refactoring code:
 
 - Do not add new suppression comments unless specifically required.
 - Do remove existing ones when it's straightforward.
-- Parametrize generics (`SpymasterState[C, T]`, or the class's own type parameter) instead of using them bare.
-- Mark overriding methods with `@typing.override`, which also satisfies ruff's unused-argument rules (`ARG002`).
 
 ## Tests
 
