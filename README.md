@@ -1,10 +1,10 @@
 # Codenames
 
-[![PyPI version](https://badge.fury.io/py/codenames.svg)](https://badge.fury.io/py/codenames)
+[![PyPI version](https://badge.fury.io/py/codenames.svg)](https://pypi.org/project/codenames/)
 [![Pipeline](https://github.com/asaf-kali/codenames/actions/workflows/pipeline.yml/badge.svg)](https://github.com/asaf-kali/codenames/actions/workflows/pipeline.yml)
-[![codecov](https://codecov.io/github/asaf-kali/codenames/graph/badge.svg?token=HET5E8P1UK)](https://codecov.io/github/asaf-kali/codenames)
+[![codecov](https://codecov.io/github/asaf-kali/codenames/graph/badge.svg?token=HET5E8P1UK)](https://app.codecov.io/github/asaf-kali/codenames)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
-[![Type checked: mypy](https://img.shields.io/badge/type%20check-mypy-22aa11)](http://mypy-lang.org/)
+[![Type checked: mypy](https://img.shields.io/badge/type%20check-mypy-22aa11)](https://mypy-lang.org/)
 [![ty](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ty/main/assets/badge/v0.json)](https://github.com/astral-sh/ty)
 [![Linting: pylint](https://img.shields.io/badge/linting-pylint-22aa11)](https://github.com/pylint-dev/pylint)
 ![CodeRabbit Pull Request Reviews](https://img.shields.io/coderabbit/prs/github/asaf-kali/codenames)
@@ -14,8 +14,8 @@ Designed to serve as a base for implementing players (agents) with different str
 See the [codenames-solvers](https://github.com/asaf-kali/codenames-solvers) repository for such examples.
 
 **Game rules**:
-* [Classic](https://czechgames.com/files/rules/codenames-rules-en.pdf)
-* [Duet](https://czechgames.com/files/rules/codenames-duet-rules-en.pdf)
+* [Classic](https://www.czechgames.com/games/codenames#downloads)
+* [Duet](https://www.czechgames.com/games/codenames-duet#downloads)
 
 ### Installation
 
