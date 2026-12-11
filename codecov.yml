@@ -1,0 +1,34 @@
+# Online (codenames.game) code is only exercised by web tests, which run on `main` (or on demand).
+# Regular branch pipelines skip them, so `core` statuses exclude online code, and `online` statuses apply to `main` only.
+
+coverage:
+  status:
+    project:
+      core:
+        target: auto
+        threshold: 0.1%
+        paths:
+          - "!codenames/online/"
+          - "!tests/online/"
+      online:
+        target: auto
+        threshold: 5%  # Web flows vary between runs (retries, races)
+        branches:
+          - main
+        paths:
+          - codenames/online/
+          - tests/online/
+    patch:
+      core:
+        target: auto
+        threshold: 1%
+        paths:
+          - "!codenames/online/"
+          - "!tests/online/"
+      online:
+        informational: true
+        branches:
+          - main
+        paths:
+          - codenames/online/
+          - tests/online/
