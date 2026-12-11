@@ -2,7 +2,21 @@
 
 
 
+## v5.6.1 (2026-12-11)
+
+### 🏗️
+
+* 🏗️ Codecov: exclude online code from PR statuses; sync uv.lock on release (#24)
+
+Co-Authored-By: Claude Opus 5.5 &lt;noreply@anthropic.com&gt;
+Claude-Session: https://claude.ai/code/session_017GknJryQ7e7hh4jhiE4udt ([`82712ee`](https://github.com/asaf-kali/codenames/commit/82712eec21c1e6cfe5d91a9a1ff09f6a711ec2ef))
+
+
 ## v5.6.0 (2026-12-11)
+
+### Other
+
+* 🤖 Release [5.6.0] [skip ci] ([`08ca563`](https://github.com/asaf-kali/codenames/commit/08ca563c8d39a76770e66d72fa051b3c030e2236))
 
 ### ✨
 

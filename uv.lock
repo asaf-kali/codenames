@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 
 [[package]]
@@ -120,8 +120,9 @@ wheels = [
 
 [[package]]
 name = "codenames"
-version = "5.6.0"
+version = "5.6.1"
 source = { editable = "." }
+default-groups = "all"
 dependencies = [
     { name = "beautifultable" },
     { name = "pydantic" },
