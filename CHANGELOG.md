@@ -2,7 +2,27 @@
 
 
 
+## v5.6.0 (2026-12-11)
+
+### ✨
+
+* ✨ Pimp my repo: uv, ruff, mypy, ty, just (#22)
+
+Co-authored-by: pmr &lt;pimp-my-repo@pypi.org&gt;
+Co-authored-by: Claude Opus 5.5 &lt;noreply@anthropic.com&gt; ([`27d9dca`](https://github.com/asaf-kali/codenames/commit/27d9dca7f50b5788ce86fe4f870e1cfbd85fcc3e))
+
+### 🐛
+
+* 🐛 Online: migrate to Playwright and fix web flow for the new UI (#23)
+
+Co-authored-by: Claude Opus 5.5 &lt;noreply@anthropic.com&gt; ([`89ff4e3`](https://github.com/asaf-kali/codenames/commit/89ff4e3ed25a28860ccdeb2075f05d624066c0ea))
+
+
 ## v5.5.5 (2025-03-22)
+
+### Other
+
+* 🤖 Release [5.5.5] [skip ci] ([`55b3c23`](https://github.com/asaf-kali/codenames/commit/55b3c232ed478caa57383c14483422a42b1ebfb1))
 
 ### 🌴
 

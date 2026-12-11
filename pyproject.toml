@@ -1,6 +1,6 @@
 [project]
 name = "codenames"
-version = "5.5.5"
+version = "5.6.0"
 description = "Codenames board game logic implementation in python."
 authors = [{ name = "Asaf Kali", email = "asaf.kali@mail.huji.ac.il" }]
 requires-python = ">=3.12"
