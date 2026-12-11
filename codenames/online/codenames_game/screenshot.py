@@ -22,7 +22,7 @@ def save_screenshot(adapter: "CodenamesGamePlayerAdapter", tag: str, raise_on_er
         file_name = sanitize_for_path(f"{SCREENSHOT_COUNT:03d} {adapter.player} - {tag}.png")
         path = os.path.join(run_dir, file_name)  # noqa: PTH118
         path_abs = os.path.abspath(path)  # noqa: PTH100
-        adapter.driver.save_screenshot(path_abs)
+        adapter.page.screenshot(path=path_abs)
     except Exception as e:  # pylint: disable=broad-except
         if raise_on_error:
             raise

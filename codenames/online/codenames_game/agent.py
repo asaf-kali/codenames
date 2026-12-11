@@ -27,11 +27,11 @@ class SpymasterAgent(Agent, ClassicSpymaster):
     def give_clue(self, game_state: SpymasterState) -> Clue:  # type: ignore[type-arg]  # noqa: ARG002
         if not self.adapter:
             raise RuntimeError("SpymasterAgent.adapter is not set")  # noqa: EM101, TRY003
-        return self.adapter.poll_clue_given()
+        return self.adapter.wait_for_clue()
 
 
 class OperativeAgent(Agent, ClassicOperative):
     def guess(self, game_state: OperativeState) -> Guess:  # type: ignore[type-arg]
         if not self.adapter:
             raise RuntimeError("OperativeAgent.adapter is not set")  # noqa: EM101, TRY003
-        return self.adapter.poll_guess_given(game_state=game_state)
+        return self.adapter.wait_for_guess(game_state=game_state)
