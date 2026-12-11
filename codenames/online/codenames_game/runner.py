@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, ContextManager, Iterable  # noqa: UP035
+from typing import ContextManager, Iterable  # noqa: UP035
 
 from codenames.classic.runner import ClassicGamePlayers, ClassicGameRunner
 from codenames.classic.team import ClassicTeam
@@ -11,11 +11,9 @@ from codenames.online.codenames_game.adapter import (
     CodenamesGamePlayerAdapter,
     GameConfigs,
     IllegalOperation,
+    TraceOptions,
 )
 from codenames.online.codenames_game.agent import Agent, OperativeAgent, SpymasterAgent
-
-if TYPE_CHECKING:
-    from pathlib import Path
 
 log = logging.getLogger(__name__)
 
@@ -37,9 +35,9 @@ class CodenamesGameRunner(ContextManager):  # type: ignore[type-arg]
         red_operative: Operative | None = None,  # type: ignore[type-arg]
         show_host: bool = True,  # noqa: FBT001, FBT002
         game_configs: GameConfigs | None = None,
-        trace_dir: Path | None = None,
+        trace: TraceOptions | None = None,
     ):
-        self._trace_dir = trace_dir
+        self._trace = trace
         self._host: CodenamesGamePlayerAdapter | None = None
         self.guests: list[CodenamesGamePlayerAdapter] = []
         blue_spymaster = player_or_agent(blue_spymaster, PlayerRole.SPYMASTER, ClassicTeam.BLUE)
@@ -118,9 +116,7 @@ class CodenamesGameRunner(ContextManager):  # type: ignore[type-arg]
         if not isinstance(host_player, Spymaster):
             raise IllegalOperation("Host player must be a Spymaster.")  # noqa: EM101, TRY003
         game_configs = game_configs or GameConfigs()
-        self._host = CodenamesGamePlayerAdapter(
-            player=host_player, headless=not self._show_host, trace_dir=self._trace_dir
-        )
+        self._host = CodenamesGamePlayerAdapter(player=host_player, headless=not self._show_host, trace=self._trace)
         self.host.open().host_game()
         self.host.configure_language(language=game_configs.language)
         self.host.choose_role()
@@ -137,9 +133,7 @@ class CodenamesGameRunner(ContextManager):  # type: ignore[type-arg]
         if isinstance(guest_player, Agent):
             log.debug("Not adding agent guest to online game.")
             return self
-        guest = CodenamesGamePlayerAdapter(
-            player=guest_player, game_url=self._running_game_url, trace_dir=self._trace_dir
-        )
+        guest = CodenamesGamePlayerAdapter(player=guest_player, game_url=self._running_game_url, trace=self._trace)
         guest.open().login().choose_role()
         self.guests.append(guest)
         return self

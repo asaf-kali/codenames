@@ -101,6 +101,17 @@ class GameConfigs:
     language: CodenamesGameLanguage = DEFAULT_LANGUAGE
 
 
+@dataclass(frozen=True)
+class TraceOptions:
+    """Where and how to record Playwright traces (view them with `playwright show-trace <file>`).
+
+    Traces hold DOM snapshots; `screenshots` also records a screencast, which makes traces much larger.
+    """
+
+    dir: Path
+    screenshots: bool = False
+
+
 class _ThreadPlaywright(threading.local):
     """Playwright's sync API is bound to the thread that started it, so keep one instance per thread."""
 
@@ -129,8 +140,7 @@ class CodenamesGamePlayerAdapter:
     """Drives a single player's browser session on codenames.game.
 
     All calls on an adapter must come from the thread that created it (a Playwright constraint).
-    With `trace_dir`, a Playwright trace of the session is saved there on close
-    (view it with `playwright show-trace <file>`).
+    With `trace`, a Playwright trace of the session is saved on close.
     """
 
     def __init__(
@@ -139,15 +149,15 @@ class CodenamesGamePlayerAdapter:
         *,
         headless: bool = True,
         game_url: str | None = None,
-        trace_dir: Path | None = None,
+        trace: TraceOptions | None = None,
     ) -> None:
         if player.is_human or isinstance(player, Agent):
             headless = False
         self._browser: Browser = _PLAYWRIGHT.acquire().chromium.launch(headless=headless)
         self._context: BrowserContext = self._browser.new_context(viewport={"width": 1280, "height": 900})
-        self._trace_dir = trace_dir
-        if trace_dir is not None:
-            self._context.tracing.start(title=player.name, screenshots=True, snapshots=True, sources=True)
+        self._trace = trace
+        if trace is not None:
+            self._context.tracing.start(title=player.name, screenshots=trace.screenshots, snapshots=True, sources=True)
         self._context.add_init_script(_DISABLE_QUICK_GUIDE_JS)
         self.page: Page = self._context.new_page()
         self.page.set_default_timeout(DEFAULT_TIMEOUT_MS)
@@ -292,10 +302,10 @@ class CodenamesGamePlayerAdapter:
         _PLAYWRIGHT.release()
 
     def _save_trace(self) -> None:
-        if self._trace_dir is None:
+        if self._trace is None:
             return
-        self._trace_dir.mkdir(parents=True, exist_ok=True)
-        trace_path = self._trace_dir / sanitize_for_path(f"{self.player.name}.zip")
+        self._trace.dir.mkdir(parents=True, exist_ok=True)
+        trace_path = self._trace.dir / sanitize_for_path(f"{self.player.name}.zip")
         self._context.tracing.stop(path=trace_path)
         log.info("%s trace saved to %s", self.log_prefix, trace_path.absolute())
 
