@@ -27,6 +27,11 @@ def test_play_to_string():  # type: ignore[no-untyped-def]  # noqa: ANN201
     assert str(p2) == "Player 2 | Blue Classic Dictated Spymaster"
 
 
+def test_player_is_not_human() -> None:
+    player = ClassicPlayer("Player 1", team=ClassicTeam.RED)
+    assert player.is_human is False
+
+
 def test_game_players_builder():  # type: ignore[no-untyped-def]  # noqa: ANN201
     blue_spymaster = ClassicDictatedSpymaster(clues=[], name="Blue Spymaster", team=ClassicTeam.BLUE)
     blue_operative = ClassicDictatedOperative(guesses=[], name="Blue Operative", team=ClassicTeam.BLUE)
