@@ -8,6 +8,7 @@ from codenames.classic.team import ClassicTeam
 from codenames.classic.types import ClassicGivenClue, ClassicGivenGuess
 from codenames.classic.winner import Winner, WinningReason
 from codenames.generic.move import Clue
+from tests.classic.utils.cheaters import build_cheaters
 from tests.classic.utils.dictated import (
     ClassicDictatedOperative,
     ClassicDictatedSpymaster,
@@ -157,3 +158,13 @@ def test_game_runner_operative_state(board_10: ClassicBoard):  # type: ignore[no
     ]
     assert game_state_5.current_clue == game_state_5.given_clues[1]
     assert len(game_state_5.turn_guesses) == 1
+
+
+def test_cheaters_win_by_target_score(board_25: ClassicBoard) -> None:
+    players = build_cheaters()
+    runner = ClassicGameRunner(players=players, board=board_25)
+
+    winner = runner.run_game()
+
+    assert winner.team == ClassicTeam.BLUE
+    assert winner.reason == WinningReason.TARGET_SCORE_REACHED

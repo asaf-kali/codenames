@@ -67,7 +67,7 @@ build-backend = "uv_build"
 [tool.semantic_release]
 version_toml = ["pyproject.toml:project.version"]
 commit_parser = "emoji"
-build_command = "uv build"
+build_command = "uv lock && git add uv.lock && uv build"
 commit_author = "Semantic release <semantic-release>"
 commit_message = "🤖 Release [{version}] [skip ci]"
 
